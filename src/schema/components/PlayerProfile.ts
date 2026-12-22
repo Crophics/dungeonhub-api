@@ -11,6 +11,10 @@ export const zPlayerProfileActivityStats = registry.register(
         activityId: zNaturalNumber(),
         freshClears: zWholeNumber(),
         clears: zWholeNumber(),
+        olderClears: zWholeNumber().openapi({
+            description:
+                "Clears from before 2022-05-24, when full clears were not reliably recorded. Not part of clears or any leaderboard, and 0 until the profile has been opened once."
+        }),
         sherpas: zWholeNumber(),
         fastestInstance: zInstance.nullable()
     })

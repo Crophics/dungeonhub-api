@@ -62,6 +62,7 @@ export const getPlayerActivityStats = async (membershipId: bigint | string) => {
                     activity_definition.id::int AS "activityId",
                     COALESCE(player_stats.fresh_clears, 0)::int AS "freshClears",
                     (COALESCE(player_stats.clears, 0) + COALESCE(pending.clears, 0))::int AS "clears",
+                    COALESCE((older.clears ->> activity_definition.id::text)::int, 0) AS "olderClears",
                     COALESCE(player_stats.sherpas, 0)::int AS "sherpas",
                     CASE WHEN fastest_instance_id IS NOT NULL
                         THEN JSONB_BUILD_OBJECT(
@@ -99,6 +100,7 @@ export const getPlayerActivityStats = async (membershipId: bigint | string) => {
                 LEFT JOIN player_stats ON activity_definition.id = player_stats.activity_id
                     AND player_stats.membership_id = $1::bigint
                 LEFT JOIN pending ON pending.activity_id = activity_definition.id
+                LEFT JOIN core.player_older_clears older ON older.membership_id = $1::bigint
                 LEFT JOIN instance fastest ON player_stats.fastest_instance_id = fastest.instance_id
                 LEFT JOIN blacklist_instance bi ON player_stats.fastest_instance_id = bi.instance_id
                 LEFT JOIN activity_version av ON fastest.hash = av.hash

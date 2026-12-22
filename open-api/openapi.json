@@ -1646,6 +1646,11 @@
             "type": "integer",
             "minimum": 0
           },
+          "olderClears": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Clears from before 2022-05-24, when full clears were not reliably recorded. Not part of clears or any leaderboard, and 0 until the profile has been opened once."
+          },
           "sherpas": {
             "type": "integer",
             "minimum": 0
@@ -1659,6 +1664,7 @@
           "activityId",
           "freshClears",
           "clears",
+          "olderClears",
           "sherpas",
           "fastestInstance"
         ]
