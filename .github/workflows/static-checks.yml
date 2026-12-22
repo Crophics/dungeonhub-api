@@ -8,6 +8,7 @@ on:
     pull_request:
         branches:
             - main
+            - dungeonhub
     push:
         branches-ignore:
             - main
