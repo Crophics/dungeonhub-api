@@ -1,6 +1,6 @@
 # Docs
 
-https://api-docs.raidhub.io
+The Open API schema is [open-api/openapi.json](./open-api/openapi.json).
 
 # Contributing
 
