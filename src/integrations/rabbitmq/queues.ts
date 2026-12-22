@@ -23,6 +23,16 @@ export const playerLookupQueue = new RabbitQueue<bigint>({
     dedupeWindowMs: 10 * 60 * 1000
 })
 
+/**
+ * Full history crawl of a player whose profile was just opened. Hermes crawls it through Zeus's realtime lane and
+ * fetches the runs it finds on pgcr_crawl_priority, ahead of the background backfill.
+ */
+export const historyLookupQueue = new RabbitQueue<bigint>({
+    queueName: "activity_history_crawl_priority",
+    connection: rabbitmq,
+    dedupeWindowMs: 10 * 60 * 1000
+})
+
 export const clanQueue = new RabbitQueue<bigint>({
     queueName: "clan_crawl",
     connection: rabbitmq,

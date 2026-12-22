@@ -27,6 +27,26 @@ export const getPlayer = async (membershipId: bigint | string) => {
     )
 }
 
+/** A profile visit queues a priority history crawl when the player's history was never crawled or is this old. */
+export const PROFILE_HISTORY_REFRESH_MS = 60 * 60 * 1000
+
+export const shouldQueueProfileHistoryCrawl = (
+    historyLastCrawled: Date | null | undefined,
+    now: Date = new Date()
+) =>
+    !historyLastCrawled || now.getTime() - historyLastCrawled.getTime() > PROFILE_HISTORY_REFRESH_MS
+
+/** When the player's full activity history was last crawled (player.history_last_crawled), or null. */
+export const getHistoryLastCrawled = async (membershipId: bigint | string) => {
+    const row = await pgReader.queryRow<{ historyLastCrawled: Date | null }>(
+        `SELECT history_last_crawled AS "historyLastCrawled"
+        FROM player
+        WHERE membership_id = $1::bigint`,
+        { params: [membershipId], transformers: { historyLastCrawled: convertStringToDate } }
+    )
+    return row?.historyLastCrawled ?? null
+}
+
 export const getPlayers = async (membershipIds: readonly (bigint | string)[]) => {
     if (!membershipIds.length) {
         return []

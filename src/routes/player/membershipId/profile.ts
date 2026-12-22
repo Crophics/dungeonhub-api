@@ -1,16 +1,18 @@
 import { canAccessProtectedResource } from "@/auth/protected-resource"
 import { RaidHubRoute } from "@/core/RaidHubRoute"
-import { playerLookupQueue } from "@/integrations/rabbitmq/queues"
+import { historyLookupQueue, playerLookupQueue } from "@/integrations/rabbitmq/queues"
 import { cacheControl } from "@/middleware/cache-control"
 import { WorldFirstEntry, zPlayerProfile } from "@/schema/components/PlayerProfile"
 import { ErrorCode } from "@/schema/errors/ErrorCode"
 import { zBigIntString } from "@/schema/input"
 import { zInt64 } from "@/schema/output"
 import {
+    getHistoryLastCrawled,
     getPlayer,
     getPlayerActivityStats,
     getPlayerGlobalStats,
-    getWorldFirstEntries
+    getWorldFirstEntries,
+    shouldQueueProfileHistoryCrawl
 } from "@/services/player"
 import { z } from "zod"
 
@@ -59,6 +61,12 @@ This is used to hydrate the DungeonHub profile page`,
 
         after(async () => {
             await playerLookupQueue.send(req.params.membershipId)
+            // Also crawl the full history (priority lane) unless it was crawled within the last hour
+            if (
+                shouldQueueProfileHistoryCrawl(await getHistoryLastCrawled(req.params.membershipId))
+            ) {
+                await historyLookupQueue.send(req.params.membershipId)
+            }
         })
 
         if (!player) {
