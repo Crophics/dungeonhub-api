@@ -52,8 +52,9 @@ in order to optimize performance. Subsequent requests will return the full numbe
             }
         ]
     },
-    // A page reached by cursor is immutable history, so it is cached for a day.
-    middleware: [cacheControl(req => (req.query.cursor ? 86400 : 30))],
+    // Pages reached by cursor are not immutable: history backfills and missed-PGCR retries keep storing older
+    // runs, so a day-long cache hid newly stored clears from profiles. They get a short cache like the first page.
+    middleware: [cacheControl(req => (req.query.cursor ? 60 : 30))],
     async handler(req) {
         const { membershipId } = req.params
         const { cursor, count } = req.query

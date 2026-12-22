@@ -194,14 +194,14 @@ describe("activities middleware", () => {
 
     app.use("/test/:membershipId", playerHistoryRoute.mountable)
 
-    test("1 day cache on 200 cursor query", async () => {
+    test("60s cache on 200 cursor query", async () => {
         const res = await request(app)
             .get(`/test/${historyPublicMembershipId}`)
             .query({ cursor: new Date("2024-01-14T17:00:00Z") })
 
         expect(res.status).toBe(200)
         expect(res.headers).toMatchObject({
-            "cache-control": "max-age=86400"
+            "cache-control": "max-age=60"
         })
     })
 
