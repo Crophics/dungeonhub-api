@@ -4,13 +4,13 @@
   "description": "",
   "license": "UNLICENSED",
   "main": "index.js",
-  "homepage": "https://api-docs.raidhub.io",
+  "homepage": "https://github.com/Crophics/dungeonhub-api#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Raid-Hub/RaidHub-API.git"
+    "url": "git+https://github.com/Crophics/dungeonhub-api.git"
   },
   "bugs": {
-    "url": "https://github.com/Raid-Hub/RaidHub-API/issues"
+    "url": "https://github.com/Crophics/dungeonhub-api/issues"
   },
   "scripts": {
     "prepare": "husky",

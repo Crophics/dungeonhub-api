@@ -12,7 +12,7 @@ if (!apiKey) {
 
 const server = new McpServer({ name: "raidhub", version: "0.1.0" })
 new RaidHubTools(
-    new RaidHubClient(apiKey, process.env.RAIDHUB_API_URL ?? "https://api.raidhub.io")
+    new RaidHubClient(apiKey, process.env.RAIDHUB_API_URL ?? "http://localhost:8000")
 ).register(server)
 
 await server.connect(new StdioServerTransport())

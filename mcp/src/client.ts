@@ -12,7 +12,7 @@ export class RaidHubApiError extends Error {
 export class RaidHubClient {
     constructor(
         private readonly apiKey: string,
-        private readonly baseUrl = "https://api.raidhub.io",
+        private readonly baseUrl = "http://localhost:8000",
         private readonly fetchImpl: typeof fetch = fetch,
         private readonly timeoutMs = 10_000
     ) {}
