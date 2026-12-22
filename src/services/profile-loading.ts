@@ -48,7 +48,8 @@ export const getProfileLoading = async (membershipId: bigint): Promise<ProfileLo
         runsPerSecond: number
     }>(
         `SELECT
-            l.history_read_at IS NOT NULL AS "historyRead",
+            -- A profile opened again is read again, and counts as loading until that read is done
+            (l.history_read_at IS NOT NULL AND l.reading_since IS NULL) AS "historyRead",
             l.finished_at IS NOT NULL AS "finished",
             (
                 SELECT COUNT(*)::int
