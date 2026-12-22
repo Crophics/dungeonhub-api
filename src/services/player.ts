@@ -8,6 +8,7 @@ import {
     PlayerProfileGlobalStats,
     WorldFirstEntry
 } from "@/schema/components/PlayerProfile"
+import { pendingRunsCte } from "@/services/profile-loading"
 
 export const getPlayer = async (membershipId: bigint | string) => {
     return await pgReader.queryRow<PlayerInfo>(
@@ -25,26 +26,6 @@ export const getPlayer = async (membershipId: bigint | string) => {
         WHERE membership_id = $1::bigint`,
         { params: [membershipId] }
     )
-}
-
-/** A profile visit queues a priority history crawl when the player's history was never crawled or is this old. */
-export const PROFILE_HISTORY_REFRESH_MS = 60 * 60 * 1000
-
-export const shouldQueueProfileHistoryCrawl = (
-    historyLastCrawled: Date | null | undefined,
-    now: Date = new Date()
-) =>
-    !historyLastCrawled || now.getTime() - historyLastCrawled.getTime() > PROFILE_HISTORY_REFRESH_MS
-
-/** When the player's full activity history was last crawled (player.history_last_crawled), or null. */
-export const getHistoryLastCrawled = async (membershipId: bigint | string) => {
-    const row = await pgReader.queryRow<{ historyLastCrawled: Date | null }>(
-        `SELECT history_last_crawled AS "historyLastCrawled"
-        FROM player
-        WHERE membership_id = $1::bigint`,
-        { params: [membershipId], transformers: { historyLastCrawled: convertStringToDate } }
-    )
-    return row?.historyLastCrawled ?? null
 }
 
 export const getPlayers = async (membershipIds: readonly (bigint | string)[]) => {
@@ -76,10 +57,11 @@ export const getPlayerActivityStats = async (membershipId: bigint | string) => {
         },
         () =>
             pgReader.queryRows<PlayerProfileActivityStats>(
-                `SELECT
+                `WITH ${pendingRunsCte}
+                SELECT
                     activity_definition.id::int AS "activityId",
                     COALESCE(player_stats.fresh_clears, 0)::int AS "freshClears",
-                    COALESCE(player_stats.clears, 0)::int AS "clears",
+                    (COALESCE(player_stats.clears, 0) + COALESCE(pending.clears, 0))::int AS "clears",
                     COALESCE(player_stats.sherpas, 0)::int AS "sherpas",
                     CASE WHEN fastest_instance_id IS NOT NULL
                         THEN JSONB_BUILD_OBJECT(
@@ -116,6 +98,7 @@ export const getPlayerActivityStats = async (membershipId: bigint | string) => {
                 FROM activity_definition
                 LEFT JOIN player_stats ON activity_definition.id = player_stats.activity_id
                     AND player_stats.membership_id = $1::bigint
+                LEFT JOIN pending ON pending.activity_id = activity_definition.id
                 LEFT JOIN instance fastest ON player_stats.fastest_instance_id = fastest.instance_id
                 LEFT JOIN blacklist_instance bi ON player_stats.fastest_instance_id = bi.instance_id
                 LEFT JOIN activity_version av ON fastest.hash = av.hash
@@ -148,38 +131,50 @@ export const getPlayerGlobalStats = async (membershipId: bigint | string) => {
         },
         () =>
             pgReader.queryRow<PlayerProfileGlobalStats>(
-                `SELECT
+                // Values are the player's current ones. Ranks come from the daily leaderboard, which only has stored runs.
+                `WITH ${pendingRunsCte}, pending_total AS (
+                    SELECT
+                        COALESCE(SUM(clears), 0) AS clears,
+                        COALESCE(SUM(time_played_seconds), 0) AS time_played_seconds
+                    FROM pending
+                )
+                SELECT
                     JSONB_BUILD_OBJECT(
-                        'value', COALESCE(lb.clears, player.clears, 0)::int,
+                        'value', (player.clears + pending_total.clears)::int,
                         'rank', lb.clears_rank::int,
                         'percentile', lb.clears_percentile
                     ) AS "clears",
                     JSONB_BUILD_OBJECT(
-                        'value', COALESCE(lb.fresh_clears, player.fresh_clears, 0)::int,
+                        'value', player.fresh_clears::int,
                         'rank', lb.fresh_clears_rank::int,
                         'percentile', lb.fresh_clears_percentile
                     ) AS "freshClears",
                     JSONB_BUILD_OBJECT(
-                        'value', COALESCE(lb.sherpas, player.sherpas, 0)::int,
+                        'value', player.sherpas::int,
                         'rank', lb.sherpas_rank::int,
                         'percentile', lb.sherpas_percentile
                     ) AS "sherpas",
                     JSONB_BUILD_OBJECT(
-                        'value', COALESCE(lb.total_time_played, player.total_time_played_seconds, 0)::int,
+                        'value', CASE
+                            -- The leaderboard shows 0 for accounts left out of In Dungeon Time (checkpoint bots)
+                            WHEN lb.total_time_played = 0 THEN 0
+                            ELSE player.total_time_played_seconds + pending_total.time_played_seconds
+                        END::int,
                         'rank', lb.total_time_played_rank::int,
                         'percentile', lb.total_time_played_percentile
                     ) AS "totalTimePlayed",
                     JSONB_BUILD_OBJECT(
-                        'value', COALESCE(lb.speed, player.sum_of_best, 0)::int,
+                        'value', COALESCE(player.sum_of_best, lb.speed, 0)::int,
                         'rank', lb.speed_rank::int,
                         'percentile', lb.speed_percentile
                     ) AS "sumOfBest",
                     JSONB_BUILD_OBJECT(
-                        'value', COALESCE(lb.wfr_score, player.wfr_score, 0),
+                        'value', player.wfr_score,
                         'rank', lb.wfr_score_rank::int,
                         'percentile', lb.wfr_score_percentile
                     ) AS "contest"
                 FROM player
+                CROSS JOIN pending_total
                 LEFT JOIN individual_global_leaderboard lb USING (membership_id)
                 WHERE membership_id = $1::bigint`,
                 { params: [membershipId] }

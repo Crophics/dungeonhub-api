@@ -3,6 +3,7 @@ import { playerBasicBatchRoute } from "./basic-batch"
 import { playerBasicRoute } from "./membershipId/basic"
 import { playerHistoryRoute } from "./membershipId/history"
 import { playerInstancesRoute } from "./membershipId/instances"
+import { playerLoadingRoute } from "./membershipId/loading"
 import { playerProfileRoute } from "./membershipId/profile"
 import { playerTeammatesRoute } from "./membershipId/teammates"
 import { playerSearchRoute } from "./search"
@@ -26,6 +27,10 @@ export const playerRouter = new RaidHubRouter({
                     {
                         path: "/profile",
                         route: playerProfileRoute
+                    },
+                    {
+                        path: "/loading",
+                        route: playerLoadingRoute
                     },
                     {
                         path: "/teammates",
