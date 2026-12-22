@@ -17,7 +17,7 @@ export const getFloodgatesRecentId = async () => {
 }
 
 export const getFloodgatesStatus = async () => {
-    const data = await fetchRabbitQueue("pgcr_blocked")
+    const data = await fetchRabbitQueue("pgcr_blocked_retry") // Services routing.PGCRRetry
 
     return {
         waiting: data.messages,
