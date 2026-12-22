@@ -12,6 +12,8 @@ on:
     push:
         branches-ignore:
             - main
+    workflow_dispatch:
+
 jobs:
     tsc:
         runs-on: ubuntu-latest
