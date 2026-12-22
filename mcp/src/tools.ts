@@ -12,7 +12,7 @@ const LEADERBOARD_CATEGORIES = [
     "sherpas",
     "speedrun",
     "world-first-rankings",
-    "in-raid-time"
+    "in-dungeon-time"
 ] as const
 
 export class RaidHubTools {
@@ -32,7 +32,7 @@ export class RaidHubTools {
 
         server.tool(
             "get_player_profile",
-            "Raid stats, rankings and world-first entries for one player. Private profiles are not available.",
+            "Dungeon stats, rankings and Contest / Day One entries for one player. Private profiles are not available.",
             { membershipId },
             ({ membershipId }) =>
                 this.call(() => this.client.get(`/player/${membershipId}/profile`))
@@ -54,21 +54,21 @@ export class RaidHubTools {
 
         server.tool(
             "get_instance",
-            "One raid completion or attempt by instance id: activity, time, players and leaderboard ranks.",
+            "One dungeon completion or attempt by instance id: activity, time, players and leaderboard ranks.",
             { instanceId: z.string().regex(/^\d+$/, "Digits only") },
             ({ instanceId }) => this.call(() => this.client.get(`/instance/${instanceId}`))
         )
 
         server.tool(
             "get_clan_stats",
-            "Aggregate raid stats and rankings for a Bungie clan by group id. Heavy: prefer sparingly.",
+            "Aggregate dungeon stats and rankings for a Bungie clan by group id. Heavy: prefer sparingly.",
             { groupId: z.string().regex(/^\d+$/, "Digits only") },
             ({ groupId }) => this.call(() => this.client.get(`/clan/${groupId}`))
         )
 
         server.tool(
             "get_status",
-            "Health of RaidHub's data pipeline and the Destiny API.",
+            "Health of DungeonHub's data pipeline and the Destiny API.",
             {},
             () => this.call(() => this.client.get("/status"))
         )

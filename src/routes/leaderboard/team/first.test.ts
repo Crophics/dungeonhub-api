@@ -17,10 +17,10 @@ describe("first leaderboard 200", () => {
         return result
     }
 
-    test("vow", async () => {
+    test("duality master", async () => {
         const result = await t(
             {
-                activity: "vowofthedisciple",
+                activity: "duality",
                 version: "master"
             },
             {
@@ -34,11 +34,11 @@ describe("first leaderboard 200", () => {
         }
     })
 
-    test("levi", async () => {
+    test("prophecy explorer", async () => {
         const result = await t(
             {
-                activity: "leviathan",
-                version: "prestige"
+                activity: "prophecy",
+                version: "explorer"
             },
             {
                 count: 14,
@@ -54,7 +54,7 @@ describe("first leaderboard 200", () => {
     test("search", async () => {
         const result = await t(
             {
-                activity: "kingsfall",
+                activity: "shatteredthrone",
                 version: "normal"
             },
             {
@@ -75,7 +75,7 @@ describe("first leaderboard 404", () => {
     test("player not found", async () => {
         const result = await leaderboardTeamFirstActivityVersionRoute.$mock({
             params: {
-                activity: "rootofnightmares",
+                activity: "pitofheresy",
                 version: "normal"
             },
             query: {
@@ -90,7 +90,7 @@ describe("first leaderboard 404", () => {
     test("invalid combo", async () => {
         const result = await leaderboardTeamFirstActivityVersionRoute.$mock({
             params: {
-                activity: "spireofstars",
+                activity: "shatteredthrone",
                 version: "master"
             },
             query: {

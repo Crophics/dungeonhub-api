@@ -5,14 +5,14 @@ import {
 import { expectErr, expectOk } from "@/lib/test-utils"
 import { ErrorCode } from "@/schema/errors/ErrorCode"
 import { describe, expect, test } from "bun:test"
-import { leaderboardIndividualRaidRoute } from "./raid"
+import { leaderboardIndividualDungeonRoute } from "./dungeon"
 
-describe("raid leaderboard 200", () => {
+describe("dungeon leaderboard 200", () => {
     const t = async (
-        params: { category: string; raid: string },
+        params: { category: string; dungeon: string },
         query?: { count?: number; search?: string; page?: number }
     ) => {
-        const result = await leaderboardIndividualRaidRoute.$mock({ params, query })
+        const result = await leaderboardIndividualDungeonRoute.$mock({ params, query })
 
         return result
     }
@@ -21,7 +21,7 @@ describe("raid leaderboard 200", () => {
         const result = await t(
             {
                 category: "freshClears",
-                raid: "vowofthedisciple"
+                dungeon: "prophecy"
             },
             {
                 count: 10,
@@ -38,7 +38,7 @@ describe("raid leaderboard 200", () => {
         const result = await t(
             {
                 category: "sherpas",
-                raid: "gardenofsalvation"
+                dungeon: "duality"
             },
             {
                 count: 14,
@@ -55,7 +55,7 @@ describe("raid leaderboard 200", () => {
         const result = await t(
             {
                 category: "clears",
-                raid: "leviathan"
+                dungeon: "shatteredthrone"
             },
             {
                 count: 10,
@@ -71,12 +71,12 @@ describe("raid leaderboard 200", () => {
     })
 })
 
-describe("raid leaderboard 404", () => {
+describe("dungeon leaderboard 404", () => {
     test("player not found", async () => {
-        const result = await leaderboardIndividualRaidRoute.$mock({
+        const result = await leaderboardIndividualDungeonRoute.$mock({
             params: {
                 category: "clears",
-                raid: "crotasend"
+                dungeon: "pitofheresy"
             },
             query: {
                 count: 10,
@@ -87,11 +87,11 @@ describe("raid leaderboard 404", () => {
         expectErr(result)
     })
 
-    test("raid not found", async () => {
-        const result = await leaderboardIndividualRaidRoute.$mock({
+    test("dungeon not found", async () => {
+        const result = await leaderboardIndividualDungeonRoute.$mock({
             params: {
                 category: "clears",
-                raid: "goofy"
+                dungeon: "goofy"
             },
             query: {
                 count: 10,

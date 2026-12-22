@@ -1,21 +1,13 @@
 import { expect, test } from "bun:test"
-import { getPantheonCheckpointName, getVersionCheckpointNames } from "./checkpoint-names"
+import { CHECKPOINT_NAMES, getCheckpointNamesForDungeons } from "./checkpoint-names"
 
-test("getPantheonCheckpointName drops trailing adjective", () => {
-    expect(getPantheonCheckpointName("Oryx Exalted")).toBe("Oryx")
-    expect(getPantheonCheckpointName("Atraks Sovereign")).toBe("Atraks")
-    expect(getPantheonCheckpointName("Morgeth Surpassing")).toBe("Morgeth")
-    expect(getPantheonCheckpointName("Insurrection Prime Revolutionary")).toBe("Insurrection Prime")
+test("every seeded dungeon has a checkpoint name", () => {
+    expect(Object.keys(CHECKPOINT_NAMES).map(Number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
 })
 
-test("getVersionCheckpointNames maps pantheon version ids", () => {
-    expect(
-        getVersionCheckpointNames([129, 134], {
-            129: { name: "Oryx Exalted" },
-            134: { name: "Insurrection Prime Revolutionary" }
-        })
-    ).toEqual({
-        129: "Oryx",
-        134: "Insurrection Prime"
+test("getCheckpointNamesForDungeons skips unknown ids", () => {
+    expect(getCheckpointNamesForDungeons([3, 9, 999])).toEqual({
+        3: "Kell Echo",
+        9: "Corrupted Puppeteer"
     })
 })

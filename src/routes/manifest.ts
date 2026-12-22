@@ -5,28 +5,22 @@ import { zFeatDefinition } from "@/schema/components/FeatDefinition"
 import { zImageContentData } from "@/schema/components/ImageContentData"
 import { zVersionDefinition } from "@/schema/components/VersionDefinition"
 import { zNaturalNumber, zNumericalRecordKey } from "@/schema/output"
-import {
-    getCheckpointNamesForRaids,
-    getVersionCheckpointNames
-} from "@/services/manifest/checkpoint-names"
+import { getCheckpointNamesForDungeons } from "@/services/manifest/checkpoint-names"
 import {
     listActivityDefinitions,
+    listActivityPgcrImages,
     listFeatDefinitions,
     listHashes,
     listVersionDefinitions
 } from "@/services/manifest/definitions"
-import {
-    getPantheonActivityIds,
-    getPantheonVersionIds,
-    sortPantheonActivityIds
-} from "@/services/manifest/pantheon"
 import { TierBreaks } from "@/services/manifest/tiers"
 import { generateSplashUrls, generateVersionSplashUrls } from "@/services/manifest/urls"
+import { DungeonVersion, RITE_OF_THE_NINE_VERSION_IDS } from "@/services/manifest/versions"
 import { z } from "zod"
 
 export const manifestRoute = new RaidHubRoute({
     method: "get",
-    description: `The RaidHub manifest provides definitions for all activities and versions in the RaidHub database.`,
+    description: `The DungeonHub manifest provides definitions for all dungeons and versions in the DungeonHub database.`,
     middleware: [cacheControl(30)],
     response: {
         success: {
@@ -43,64 +37,47 @@ export const manifestRoute = new RaidHubRoute({
                         )
                         .openapi({
                             description:
-                                "The mapping of each Bungie.net hash to a RaidHub activityId and versionId"
+                                "The mapping of each Bungie.net hash to a DungeonHub activityId and versionId"
                         }),
                     activityDefinitions: z
                         .record(zNumericalRecordKey(), zActivityDefinition)
                         .openapi({
-                            description: "The mapping of each RaidHub activityId to its definition"
+                            description:
+                                "The mapping of each DungeonHub activityId to its definition"
                         }),
                     versionDefinitions: z
                         .record(zNumericalRecordKey(), zVersionDefinition)
                         .openapi({
-                            description: "The mapping of each RaidHub versionId to its definition"
+                            description:
+                                "The mapping of each DungeonHub versionId to its definition"
                         }),
-                    listedRaidIds: z
+                    listedDungeonIds: z
                         .array(zNaturalNumber())
                         .openapi({
-                            description: "The list of all activityId in order of newest to oldest"
-                        })
-                        .min(8),
-                    sunsetRaidIds: z.array(zNaturalNumber()).openapi({
-                        description: "The list of inactive raid activityId"
-                    }),
-                    prestigeRaidIds: z
-                        .array(zNaturalNumber())
-                        .openapi({
-                            description: "The list of raid activityId which had a prestige mode"
-                        })
-                        .min(3),
-                    masterRaidIds: z
-                        .array(zNaturalNumber())
-                        .openapi({
-                            description: "The list of raid activityId which have a master mode"
-                        })
-                        .min(5),
-                    contestRaidIds: z
-                        .array(zNaturalNumber())
-                        .openapi({
-                            description: "The list of raid activityId which had a contest mode"
-                        })
-                        .min(8),
-                    resprisedRaidIds: z.array(zNaturalNumber()).min(3).openapi({
-                        description:
-                            "The list of raid activityId which have been reprised from Destiny 1"
-                    }),
-                    resprisedChallengeVersionIds: z.array(zNaturalNumber()).min(3).openapi({
-                        description:
-                            "The list of version versionId which are the challenge mode for reprised raids"
-                    }),
-                    pantheonIds: z
-                        .array(zNaturalNumber())
-                        .openapi({
-                            description: "The list of activityId for Pantheon"
+                            description:
+                                "Every dungeon activityId, newest first, with sunset dungeons last"
                         })
                         .min(1),
-                    pantheonVersionIds: z.array(zNaturalNumber()).openapi({
-                        description: "Active Pantheon versionId values in display order"
+                    sunsetDungeonIds: z.array(zNaturalNumber()).openapi({
+                        description: "The list of sunset dungeon activityId"
                     }),
-                    pantheonSunsetVersionIds: z.array(zNaturalNumber()).openapi({
-                        description: "Sunset Pantheon versionId values in display order"
+                    masterDungeonIds: z.array(zNaturalNumber()).openapi({
+                        description: "The list of dungeon activityId which have a Master version"
+                    }),
+                    contestDungeonIds: z.array(zNaturalNumber()).openapi({
+                        description:
+                            "The list of dungeon activityId which had a Contest version or window"
+                    }),
+                    riteOfTheNineDungeonIds: z.array(zNaturalNumber()).openapi({
+                        description:
+                            "The list of dungeon activityId which have Rite of the Nine versions"
+                    }),
+                    standardVersionId: zNaturalNumber(),
+                    masterVersionId: zNaturalNumber(),
+                    contestVersionId: zNaturalNumber(),
+                    riteOfTheNineVersionIds: z.array(zNaturalNumber()).openapi({
+                        description:
+                            "Rite of the Nine versionId values (Explorer, Eternity, Ultimatum). They count toward the parent dungeon's clears but are never Standard, Master or Contest."
                     }),
                     versionsForActivity: z.record(z.array(zNaturalNumber()).min(1)).openapi({
                         description: "The set of versionId for each activityId"
@@ -119,21 +96,17 @@ export const manifestRoute = new RaidHubRoute({
                         .record(zNumericalRecordKey(), z.array(zImageContentData))
                         .openapi({
                             description:
-                                "The mapping of each RaidHub activityId to its splash image URLs"
+                                "The mapping of each DungeonHub activityId to its splash image URLs"
                         }),
                     versionSplashUrls: z
                         .record(zNumericalRecordKey(), z.array(zImageContentData))
                         .openapi({
                             description:
-                                "The mapping of each RaidHub versionId to its splash image URLs"
+                                "The mapping of each DungeonHub versionId to its splash image URLs"
                         }),
                     checkpointNames: z.record(zNumericalRecordKey(), z.string()).openapi({
                         description:
-                            "The checkpoint encounter name for each raid activityId, used in lowman tag labels"
-                    }),
-                    versionCheckpointNames: z.record(zNumericalRecordKey(), z.string()).openapi({
-                        description:
-                            "The checkpoint encounter name for each Pantheon versionId, used in lowman tag labels"
+                            "The final-encounter (checkpoint) name for each dungeon activityId"
                     })
                 })
                 .strict()
@@ -148,16 +121,11 @@ export const manifestRoute = new RaidHubRoute({
                 versionsPromise,
                 listHashes(),
                 listFeatDefinitions(),
-                activitiesPromise.then(generateSplashUrls),
+                Promise.all([activitiesPromise, listActivityPgcrImages()]).then(
+                    ([defs, pgcrImages]) => generateSplashUrls(defs, pgcrImages)
+                ),
                 versionsPromise.then(generateVersionSplashUrls)
             ])
-        const raids = activities.filter(a => a.isRaid)
-        const pantheonIds = sortPantheonActivityIds(activities, getPantheonActivityIds(activities))
-        const { pantheonVersionIds, pantheonSunsetVersionIds } = getPantheonVersionIds(
-            versions,
-            pantheonIds,
-            activities
-        )
         const versionsSetForActivity: Record<number, Set<number>> = {}
         for (const { activityId, versionId } of hashes) {
             if (!versionsSetForActivity[activityId]) {
@@ -170,7 +138,7 @@ export const manifestRoute = new RaidHubRoute({
             versionsForActivity[parseInt(activityId)] = [...set]
         })
 
-        const listedRaidIds = raids
+        const listedDungeonIds = [...activities]
             .sort((a, b) => {
                 if (+a.isSunset ^ +b.isSunset) {
                     return a.isSunset ? 1 : -1
@@ -180,7 +148,9 @@ export const manifestRoute = new RaidHubRoute({
             })
             .map(a => a.id)
         const versionDefinitionsById = Object.fromEntries(versions.map(data => [data.id, data]))
-        const pantheonVersionIdsAll = [...pantheonVersionIds, ...pantheonSunsetVersionIds]
+        const activityIdsWithVersion = (versionIds: readonly number[]) => [
+            ...new Set(hashes.filter(h => versionIds.includes(h.versionId)).map(h => h.activityId))
+        ]
 
         return RaidHubRoute.ok({
             hashes: Object.fromEntries(
@@ -194,32 +164,21 @@ export const manifestRoute = new RaidHubRoute({
             ),
             activityDefinitions: Object.fromEntries(activities.map(data => [data.id, data])),
             versionDefinitions: versionDefinitionsById,
-            listedRaidIds,
-            sunsetRaidIds: raids.filter(a => a.isSunset).map(a => a.id),
-            prestigeRaidIds: [
-                ...new Set(hashes.filter(h => h.versionId === 3).map(h => h.activityId))
-            ],
-            masterRaidIds: [
-                ...new Set(hashes.filter(h => h.versionId === 4).map(h => h.activityId))
-            ],
-            contestRaidIds: raids.filter(a => a.contestEnd !== null).map(a => a.id),
-            resprisedRaidIds: versions
-                .filter(v => v.associatedActivityId && v.associatedActivityId < 100)
-                .map(a => a.associatedActivityId!),
-            resprisedChallengeVersionIds: versions.filter(v => v.isChallengeMode).map(v => v.id),
-            pantheonIds,
-            pantheonVersionIds,
-            pantheonSunsetVersionIds,
+            listedDungeonIds,
+            sunsetDungeonIds: activities.filter(a => a.isSunset).map(a => a.id),
+            masterDungeonIds: activityIdsWithVersion([DungeonVersion.Master]),
+            contestDungeonIds: activities.filter(a => a.contestEnd !== null).map(a => a.id),
+            riteOfTheNineDungeonIds: activityIdsWithVersion(RITE_OF_THE_NINE_VERSION_IDS),
+            standardVersionId: DungeonVersion.Standard,
+            masterVersionId: DungeonVersion.Master,
+            contestVersionId: DungeonVersion.Contest,
+            riteOfTheNineVersionIds: [...RITE_OF_THE_NINE_VERSION_IDS],
             versionsForActivity: versionsForActivity,
             rankingTiers: TierBreaks,
             feats: feats,
             splashUrls: splashUrls,
             versionSplashUrls: versionSplashUrls,
-            checkpointNames: getCheckpointNamesForRaids(listedRaidIds),
-            versionCheckpointNames: getVersionCheckpointNames(
-                pantheonVersionIdsAll,
-                versionDefinitionsById
-            )
+            checkpointNames: getCheckpointNamesForDungeons(listedDungeonIds)
         })
     }
 })

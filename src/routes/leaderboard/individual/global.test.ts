@@ -64,10 +64,10 @@ describe("global leaderboard 200", () => {
         }
     })
 
-    test("in raid time", async () => {
+    test("in dungeon time", async () => {
         const result = await t(
             {
-                category: "in-raid-time"
+                category: "in-dungeon-time"
             },
             {
                 count: 19,

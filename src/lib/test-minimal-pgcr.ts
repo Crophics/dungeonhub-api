@@ -7,10 +7,11 @@ export function buildMinimalRaidHubPgcrJson(instanceId: string) {
     return {
         period: "2023-06-01T12:00:00.000Z",
         activityDetails: {
-            directorActivityHash: 4022717370,
+            // The Shattered Throne, Standard (seeds/dungeons.json)
+            directorActivityHash: 2032534090,
             instanceId,
-            mode: DestinyActivityModeType.Raid,
-            modes: [DestinyActivityModeType.Raid],
+            mode: DestinyActivityModeType.Dungeon,
+            modes: [DestinyActivityModeType.Dungeon],
             membershipType: DestinyMembershipType.Steam
         },
         entries: [

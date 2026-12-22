@@ -161,13 +161,13 @@ describe("discord webhook subscriptions service (postgres integration)", () => {
         expect(status.players.some(p => p.membershipId === membershipId)).toBe(true)
     })
 
-    test("updateDiscordWebhook persists raid filter bitmap and status raidIds", async () => {
+    test("updateDiscordWebhook persists dungeon filter bitmap and status dungeonIds", async () => {
         await seedActiveDestination()
 
         await updateDiscordWebhook(channelId, {
             guildId: guildIdA,
             targets: {
-                players: [{ membershipId, raids: [9] }]
+                players: [{ membershipId, dungeons: [9] }]
             }
         })
 
@@ -186,7 +186,7 @@ describe("discord webhook subscriptions service (postgres integration)", () => {
         if (!status.registered) return
         const player = status.players.find(p => p.membershipId === membershipId)
         expect(player).toBeDefined()
-        expect(player?.raidIds).toEqual([9])
+        expect(player?.dungeonIds).toEqual([9])
     })
 
     test("upsertDiscordWebhook updates existing row without Discord register path", async () => {

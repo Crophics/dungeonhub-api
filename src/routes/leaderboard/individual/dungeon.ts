@@ -5,29 +5,29 @@ import { ErrorCode } from "@/schema/errors/ErrorCode"
 import { zInt64 } from "@/schema/output"
 import { zLeaderboardPagination } from "@/schema/query/LeaderboardPagination"
 import {
-    getIndividualPantheonLeaderboard,
-    individualPantheonLeaderboardSortColumns,
-    searchIndividualPantheonLeaderboard
-} from "@/services/leaderboard/individual/pantheon"
-import { getPantheonVersionId } from "@/services/manifest/pantheon"
+    getIndividualDungeonLeaderboard,
+    individualDungeonLeaderboardSortColumns,
+    searchIndividualDungeonLeaderboard
+} from "@/services/leaderboard/individual/dungeon"
+import { getDungeonId } from "@/services/manifest/definitions"
 import { z } from "zod"
 
-const zCategory = z.enum(["clears", "freshClears", "score"])
+const zCategory = z.enum(["clears", "freshClears", "sherpas"])
 
 const categoryMap: Record<
     z.infer<typeof zCategory>,
-    (typeof individualPantheonLeaderboardSortColumns)[number]
+    (typeof individualDungeonLeaderboardSortColumns)[number]
 > = {
     clears: "clears",
     freshClears: "fresh_clears",
-    score: "score"
+    sherpas: "sherpas"
 }
 
-export const leaderboardIndividualPantheonRoute = new RaidHubRoute({
+export const leaderboardIndividualDungeonRoute = new RaidHubRoute({
     method: "get",
-    description: `Individual leaderboards for a specific pantheon version`,
+    description: `Individual leaderboards for a specific dungeon`,
     params: z.object({
-        version: z.string(),
+        dungeon: z.string(),
         category: zCategory
     }),
     query: zLeaderboardPagination,
@@ -42,9 +42,9 @@ export const leaderboardIndividualPantheonRoute = new RaidHubRoute({
             },
             {
                 statusCode: 404,
-                code: ErrorCode.PantheonVersionNotFoundError,
+                code: ErrorCode.DungeonNotFoundError,
                 schema: z.object({
-                    path: z.string()
+                    dungeon: z.string()
                 })
             }
         ],
@@ -55,21 +55,21 @@ export const leaderboardIndividualPantheonRoute = new RaidHubRoute({
     },
     middleware: [cacheControl(15)],
     async handler(req) {
-        const { category, version } = req.params
+        const { category, dungeon } = req.params
 
         const { page, count, search } = req.query
 
-        const versionDefinition = await getPantheonVersionId(version)
+        const dungeonDefinition = await getDungeonId(dungeon)
 
-        if (!versionDefinition) {
-            return RaidHubRoute.fail(ErrorCode.PantheonVersionNotFoundError, {
-                path: version
+        if (!dungeonDefinition) {
+            return RaidHubRoute.fail(ErrorCode.DungeonNotFoundError, {
+                dungeon
             })
         }
 
         if (search) {
-            const data = await searchIndividualPantheonLeaderboard({
-                versionId: versionDefinition.id,
+            const data = await searchIndividualDungeonLeaderboard({
+                dungeonId: dungeonDefinition.id,
                 membershipId: search,
                 take: count,
                 column: categoryMap[category]
@@ -89,8 +89,8 @@ export const leaderboardIndividualPantheonRoute = new RaidHubRoute({
                 entries: data.entries
             })
         } else {
-            const entries = await getIndividualPantheonLeaderboard({
-                versionId: versionDefinition.id,
+            const entries = await getIndividualDungeonLeaderboard({
+                dungeonId: dungeonDefinition.id,
                 skip: (page - 1) * count,
                 take: count,
                 column: categoryMap[category]

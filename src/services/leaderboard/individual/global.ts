@@ -8,7 +8,7 @@ const categoryMap = {
     "full-clears": "fresh_clears",
     sherpas: "sherpas",
     speedrun: "speed",
-    "in-raid-time": "total_time_played",
+    "in-dungeon-time": "total_time_played",
     "world-first-rankings": "wfr_score"
 } as const
 
@@ -24,7 +24,7 @@ const getColumn = (category: string) => {
 export const getIndividualGlobalLeaderboardValueFormat = (
     category: IndividualGlobalLeaderboardCategory
 ): "numerical" | "duration" =>
-    ["speedrun", "in-raid-time"].includes(category) ? "duration" : "numerical"
+    ["speedrun", "in-dungeon-time"].includes(category) ? "duration" : "numerical"
 
 export const getIndividualGlobalLeaderboard = async ({
     skip,

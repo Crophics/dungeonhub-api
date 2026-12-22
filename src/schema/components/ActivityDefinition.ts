@@ -11,7 +11,7 @@ export const zActivityDefinition = registry.register(
             name: z.string(),
             path: z.string(),
             isSunset: z.boolean(),
-            isRaid: z.boolean(),
+            isDungeon: z.boolean(),
             releaseDate: zISO8601DateString({ nullable: true }),
             dayOneEnd: zISO8601DateString({ nullable: true }),
             contestEnd: zISO8601DateString({ nullable: true }),
@@ -21,46 +21,20 @@ export const zActivityDefinition = registry.register(
         })
         .strict()
         .openapi({
-            description: "The definition of an activity in the RaidHub database.",
+            description: "The definition of a dungeon in the DungeonHub database.",
             examples: [
                 {
                     id: 9,
-                    name: "Vault of Glass",
-                    path: "vaultofglass",
+                    name: "Vesper's Host",
+                    path: "vespershost",
                     isSunset: false,
-                    isRaid: true,
-                    releaseDate: new Date("2021-05-22T00:00:00Z"),
-                    dayOneEnd: new Date("2021-05-23T00:00:00Z"),
-                    contestEnd: new Date("2021-05-23T00:00:00Z"),
-                    weekOneEnd: new Date("2021-05-25T00:00:00Z"),
-                    milestoneHash: 1888320892,
-                    splashSlug: "vog"
-                },
-                {
-                    id: 101,
-                    name: "The Pantheon",
-                    path: "pantheon",
-                    isSunset: true,
-                    isRaid: false,
-                    releaseDate: new Date("2024-04-30T17:00:00Z"),
-                    dayOneEnd: null,
-                    contestEnd: null,
-                    weekOneEnd: null,
+                    isDungeon: true,
+                    releaseDate: new Date("2024-10-11T17:00:00Z"),
+                    dayOneEnd: new Date("2024-10-12T17:00:00Z"),
+                    contestEnd: new Date("2024-10-13T17:00:00Z"),
+                    weekOneEnd: new Date("2024-10-15T17:00:00Z"),
                     milestoneHash: null,
-                    splashSlug: "pantheon"
-                },
-                {
-                    id: 102,
-                    name: "Pantheon",
-                    path: "pantheon",
-                    isSunset: false,
-                    isRaid: false,
-                    releaseDate: new Date("2026-06-09T17:00:00Z"),
-                    dayOneEnd: null,
-                    contestEnd: null,
-                    weekOneEnd: null,
-                    milestoneHash: null,
-                    splashSlug: "pantheon2"
+                    splashSlug: "vespershost"
                 }
             ]
         })

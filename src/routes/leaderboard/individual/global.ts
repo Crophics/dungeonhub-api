@@ -14,7 +14,7 @@ import { z } from "zod"
 
 export const leaderboardIndividualGlobalRoute = new RaidHubRoute({
     method: "get",
-    description: `Individual leaderboards across all raids`,
+    description: `Individual leaderboards across all dungeons`,
     params: z.object({
         category: zIndividualGlobalLeaderboardCategory
     }),

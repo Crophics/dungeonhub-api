@@ -16,7 +16,7 @@ describe("getContestTeamLeaderboard", () => {
         const skip = 76
         const take = 13
         const data = await getContestTeamLeaderboard({
-            raidId: 5,
+            dungeonId: 9,
             skip,
             take
         })
@@ -30,7 +30,7 @@ describe("searchContestTeamLeaderboard", () => {
         const take = 5
         const searchMembershipId = "4611686018467284386"
         const data = await searchContestTeamLeaderboard({
-            raidId: 6,
+            dungeonId: 10,
             take,
             membershipId: searchMembershipId
         })

@@ -41,7 +41,7 @@ describe("classifyDifficultyTier", () => {
         ).toBe(DifficultyTier.Custom)
     })
 
-    it("returns standard for featured pantheon with no tier skulls", () => {
+    it("returns standard for a tier-collection activity with no tier skulls", () => {
         expect(classifyDifficultyTier([], knownFeats, true)).toBe(DifficultyTier.Standard)
     })
 

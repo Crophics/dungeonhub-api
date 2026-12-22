@@ -9,9 +9,9 @@ import { z } from "zod"
 export const playerBasicBatchRoute = new RaidHubRoute({
     method: "post",
     description:
-        "Batch variant of `/player/{membershipId}/basic`. Resolves up to 12 players in one round-trip.",
+        "Batch variant of `/player/{membershipId}/basic`. Resolves up to 6 players (two dungeon fireteams) in one round-trip.",
     body: z.object({
-        membershipIds: z.array(zBigIntString()).min(1).max(12)
+        membershipIds: z.array(zBigIntString()).min(1).max(6)
     }),
     middleware: [cacheControl(300)],
     response: {

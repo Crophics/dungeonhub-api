@@ -3,11 +3,11 @@ import { convertStringToBigInt, convertStringToDate } from "@/integrations/postg
 import { TeamLeaderboardEntry } from "@/schema/components/LeaderboardData"
 
 export const getContestTeamLeaderboard = async ({
-    raidId,
+    dungeonId,
     skip,
     take
 }: {
-    raidId: number
+    dungeonId: number
     skip: number
     take: number
 }) => {
@@ -18,7 +18,7 @@ export const getContestTeamLeaderboard = async ({
             time_after_launch AS "value",
             instance_id as "instanceId",
             "lateral".players
-        FROM world_first_contest_leaderboard
+        FROM dungeon_contest_leaderboard
         LEFT JOIN LATERAL (
             SELECT 
                 JSONB_AGG(
@@ -36,14 +36,14 @@ export const getContestTeamLeaderboard = async ({
                 ) as "players"
             FROM instance_player
             INNER JOIN player USING (membership_id)
-            WHERE instance_player.instance_id = world_first_contest_leaderboard.instance_id
+            WHERE instance_player.instance_id = dungeon_contest_leaderboard.instance_id
                 AND instance_player.completed
         ) as "lateral" ON true
         WHERE position > $1 AND position <= ($1 + $2)
             AND activity_id = $3
         ORDER BY position ASC`,
         {
-            params: [skip, take, raidId],
+            params: [skip, take, dungeonId],
             transformers: {
                 players: {
                     membershipId: convertStringToBigInt,
@@ -55,22 +55,22 @@ export const getContestTeamLeaderboard = async ({
 }
 
 export const searchContestTeamLeaderboard = async ({
-    raidId,
+    dungeonId,
     membershipId,
     take
 }: {
-    raidId: number
+    dungeonId: number
     membershipId: bigint | string
     take: number
 }) => {
     const result = await pgReader.queryRow<{ position: number }>(
         `SELECT position::int 
-        FROM world_first_contest_leaderboard 
+        FROM dungeon_contest_leaderboard 
         WHERE membership_ids @> $1::jsonb
             AND activity_id = $2
         ORDER BY position ASC
         LIMIT 1`,
-        { params: [`${[membershipId]}`, raidId] }
+        { params: [`${[membershipId]}`, dungeonId] }
     )
     if (!result) return null
 
@@ -78,7 +78,7 @@ export const searchContestTeamLeaderboard = async ({
     return {
         page,
         entries: await getContestTeamLeaderboard({
-            raidId,
+            dungeonId,
             skip: (page - 1) * take,
             take
         })

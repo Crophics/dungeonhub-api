@@ -31,7 +31,7 @@ const discordGuildChannelAuthErrors = [
 export const putDiscordWebhookRoute = new RaidHubRoute({
     method: "put",
     description:
-        "Create or update the RaidHub subscription webhook for this channel (idempotent upsert).",
+        "Create or update the DungeonHub subscription webhook for this channel (idempotent upsert).",
     body: zDiscordWebhookBody,
     response: {
         success: {
@@ -92,7 +92,7 @@ export const deleteDiscordWebhookRoute = new RaidHubRoute({
 
 export const getDiscordWebhookStatusRoute = new RaidHubRoute({
     method: "get",
-    description: "Get RaidHub subscription webhook status for the current channel (no secrets).",
+    description: "Get DungeonHub subscription webhook status for the current channel (no secrets).",
     response: {
         success: {
             statusCode: 200,

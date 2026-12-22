@@ -7,7 +7,7 @@ import { z } from "zod"
 
 export const dailyPlayerPopulationRoute = new RaidHubRoute({
     method: "get",
-    description: "Get the daily player population by raid",
+    description: "Get the daily player population by dungeon",
     response: {
         success: {
             statusCode: 200,

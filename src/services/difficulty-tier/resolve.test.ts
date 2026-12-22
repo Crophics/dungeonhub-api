@@ -26,7 +26,7 @@ describe("difficulty tier feat skull lookup", () => {
         const result = await attachDifficultyTiers([
             {
                 skullHashes: [EMPTY_FEAT, UINT32_ABOVE_INT32],
-                activityId: 102
+                activityId: 3
             }
         ])
 

@@ -6,7 +6,7 @@ import { describe, expect, test } from "bun:test"
 import { z } from "zod"
 import {
     getActivityVersion,
-    getRaidId,
+    getDungeonId,
     getVersionId,
     listActivityDefinitions,
     listFeatDefinitions,
@@ -14,9 +14,9 @@ import {
     listVersionDefinitions
 } from "./definitions"
 
-describe("getRaidId", () => {
+describe("getDungeonId", () => {
     test("returns the correct shape", async () => {
-        const data = await getRaidId("vowofthedisciple").catch(console.error)
+        const data = await getDungeonId("prophecy").catch(console.error)
 
         const parsed = z.object({ id: zNaturalNumber() }).safeParse(data)
         if (!parsed.success) {
@@ -42,7 +42,7 @@ describe("getVersionId", () => {
 
 describe("getActivityVersion", () => {
     test("returns the correct shape", async () => {
-        const data = await getActivityVersion("crotasend", "master").catch(console.error)
+        const data = await getActivityVersion("prophecy", "explorer").catch(console.error)
 
         const parsed = z
             .object({ activityId: zNaturalNumber(), versionId: zNaturalNumber() })

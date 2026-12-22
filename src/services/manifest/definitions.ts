@@ -11,10 +11,10 @@ export const getActivityIdByPath = async (activityPath: string) => {
     )
 }
 
-export const getRaidId = async (raidPath: string) => {
+export const getDungeonId = async (dungeonPath: string) => {
     return await pgReader.queryRow<{ id: number }>(
-        `SELECT id::int FROM activity_definition WHERE path = $1 AND is_raid`,
-        { params: [raidPath] }
+        `SELECT id::int FROM activity_definition WHERE path = $1 AND is_dungeon`,
+        { params: [dungeonPath] }
     )
 }
 
@@ -47,20 +47,31 @@ export const listActivityDefinitions = async () => {
             name,
             path,
             is_sunset AS "isSunset",
-            is_raid AS "isRaid",
+            is_dungeon AS "isDungeon",
             release_date AS "releaseDate",
             day_one_end AS "dayOneEnd",
             week_one_end AS "weekOneEnd",
             contest_end AS "contestEnd",
             milestone_hash AS "milestoneHash",
             splash_path AS "splashSlug"
-        FROM activity_definition`,
+        FROM activity_definition
+        WHERE is_dungeon`,
         {
             transformers: {
                 milestoneHash: convertUInt32Value
             }
         }
     )
+}
+
+/** Bungie manifest pgcrImage per dungeon (migration 019): the splash art used when no splash CDN is configured. */
+export const listActivityPgcrImages = async (): Promise<Record<number, string>> => {
+    const rows = await pgReader.queryRows<{ id: number; pgcrImage: string }>(
+        `SELECT id::int, pgcr_image AS "pgcrImage"
+        FROM activity_definition
+        WHERE is_dungeon AND pgcr_image IS NOT NULL`
+    )
+    return Object.fromEntries(rows.map(r => [r.id, r.pgcrImage]))
 }
 
 export const listVersionDefinitions = async () => {
@@ -85,7 +96,9 @@ export const listHashes = async () => {
             hash,
             activity_id::int AS "activityId",
             version_id::int AS "versionId"
-        FROM activity_version`,
+        FROM activity_version
+        JOIN activity_definition ON activity_definition.id = activity_version.activity_id
+        WHERE activity_definition.is_dungeon`,
         {
             transformers: {
                 hash: convertUInt32Value

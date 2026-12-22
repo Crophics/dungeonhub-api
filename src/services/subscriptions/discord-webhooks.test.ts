@@ -214,7 +214,7 @@ describe("discord webhook subscriptions service", () => {
                     membershipId: "4611686018467831285",
                     requireFresh: true,
                     requireCompleted: false,
-                    raidIds: []
+                    dungeonIds: []
                 }
             ],
             clans: [
@@ -222,13 +222,13 @@ describe("discord webhook subscriptions service", () => {
                     groupId: "123456",
                     requireFresh: false,
                     requireCompleted: true,
-                    raidIds: []
+                    dungeonIds: []
                 }
             ]
         })
     })
 
-    test("getDiscordWebhookStatus resolves raidIds from activityRaidBitmap", async () => {
+    test("getDiscordWebhookStatus resolves dungeonIds from activityRaidBitmap", async () => {
         queueQueryRow([
             {
                 destinationId: "42",
@@ -257,11 +257,11 @@ describe("discord webhook subscriptions service", () => {
         const result = await getDiscordWebhookStatus("channel_9")
         if (!result.registered) expect.unreachable("Expected registered status")
 
-        expect(result.players[0].raidIds).toEqual([9])
+        expect(result.players[0].dungeonIds).toEqual([9])
     })
 
-    test("getDiscordWebhookStatus decodes combined bitmap for raids 9 and 101", async () => {
-        const bitmapRaid9And101 = 2 ** 9 + 2 ** 33
+    test("getDiscordWebhookStatus decodes dungeons 9 and 11 and ignores bits past 32", async () => {
+        const bitmap = 2 ** 9 + 2 ** 11 + 2 ** 33
         queueQueryRow([
             {
                 destinationId: "42",
@@ -281,7 +281,7 @@ describe("discord webhook subscriptions service", () => {
                     membershipId: "4611686018467831285",
                     requireFresh: true,
                     requireCompleted: false,
-                    activityRaidBitmap: bitmapRaid9And101
+                    activityRaidBitmap: bitmap
                 }
             ],
             []
@@ -290,14 +290,14 @@ describe("discord webhook subscriptions service", () => {
         const result = await getDiscordWebhookStatus("channel_9")
         if (!result.registered) expect.unreachable("Expected registered status")
 
-        expect(result.players[0].raidIds).toEqual([9, 101])
+        expect(result.players[0].dungeonIds).toEqual([9, 11])
     })
 
-    test("raid bitmap combine must not use JS bitwise OR (int32 truncates raid 101)", () => {
+    test("dungeon bitmap combine must not use JS bitwise OR (int32 truncates bit 32)", () => {
         const bit9 = 2 ** 9
-        const bit101 = 2 ** 33
-        expect(bit9 | bit101).not.toBe(bit9 + bit101)
-        expect(bit9 + bit101).toBe(8589935104)
+        const bit32 = 2 ** 32
+        expect(bit9 | bit32).not.toBe(bit9 + bit32)
+        expect(bit9 + bit32).toBe(4294967808)
     })
 
     test("getDiscordWebhookStatus returns registered false when channel is unknown", async () => {

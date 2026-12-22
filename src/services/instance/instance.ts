@@ -178,7 +178,7 @@ export async function getInstanceMetadataByHash(
         `SELECT
             ad.name AS "activityName",
             vd.name AS "versionName",
-            ad.is_raid AS "isRaid"
+            ad.is_dungeon AS "isDungeon"
         FROM activity_version ah
         INNER JOIN activity_definition ad ON ad.id = ah.activity_id
         INNER JOIN version_definition vd ON vd.id = ah.version_id
@@ -204,49 +204,7 @@ export const getLeaderboardEntryForInstance = async (instanceId: bigint | string
         { params: [instanceId] }
     )
 
-    let customRaceEntry: { rank: number } | null = null
-    try {
-        customRaceEntry = await pgReader.queryRow<{
-            rank: number
-        }>(
-            `SELECT rank::int
-            FROM pantheon_custom_race_snapshot
-            WHERE instance_id = $1::bigint
-            LIMIT 1;`,
-            { params: [instanceId] }
-        )
-    } catch (error) {
-        if (
-            !(
-                typeof error === "object" &&
-                error !== null &&
-                "code" in error &&
-                error.code === "42P01"
-            )
-        ) {
-            throw error
-        }
-
-        customRaceEntry = await pgReader.queryRow<{
-            rank: number
-        }>(
-            `SELECT rank::int
-            FROM team_pantheon_custom_race_leaderboard
-            WHERE instance_id = $1::bigint
-            ORDER BY rank ASC
-            LIMIT 1;`,
-            { params: [instanceId] }
-        )
-    }
-
-    if (!versionEntry) {
-        return customRaceEntry
-    }
-    if (!customRaceEntry) {
-        return versionEntry
-    }
-
-    return versionEntry.rank <= customRaceEntry.rank ? versionEntry : customRaceEntry
+    return versionEntry
 }
 
 type InstanceBasicRow = Omit<InstanceBasic, "difficultyTier"> & { activityId: number }

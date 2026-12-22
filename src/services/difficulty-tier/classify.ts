@@ -56,6 +56,9 @@ export function classifyDifficultyTier(
     return DifficultyTier.Custom
 }
 
+/** Activities whose portal always launches with a difficulty tier. No dungeon does. */
+const TIER_COLLECTION_ACTIVITY_IDS: ReadonlySet<number> = new Set()
+
 export function activityHasTierCollection(activityId: number): boolean {
-    return activityId === 101 || activityId === 102
+    return TIER_COLLECTION_ACTIVITY_IDS.has(activityId)
 }

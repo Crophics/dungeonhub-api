@@ -5,7 +5,7 @@ export type ImageSize = z.input<typeof zImageSize>
 export const zImageSize = registry.register(
     "ImageSize",
     z.enum(["tiny", "small", "medium", "large", "xlarge", "full"]).openapi({
-        description: "The size of a RaidHub CDN hosted image.",
+        description: "The size of a CDN hosted image.",
         example: "medium"
     })
 )
@@ -24,14 +24,15 @@ export const zImageContentData = registry.register(
         })
         .strict()
         .openapi({
-            description: "A URL to a piece of content hosted on the RaidHub CDN.",
+            description:
+                "A splash image: a CDN URL under CDN_SPLASH_BASE_URL, or the relative Web-App placeholder when no CDN is configured.",
             example: {
-                slug: "vog",
+                slug: "vespershost",
                 size: "medium",
                 fileName: "medium.jpg",
                 fileFormat: "jpg",
-                path: "content/splash/vog/medium.jpg",
-                url: "https://cdn.raidhub.io/content/splash/vog/medium.jpg"
+                path: "content/splash/vespershost/medium.jpg",
+                url: "https://cdn.example.com/splash/vespershost/medium.jpg"
             }
         })
 )

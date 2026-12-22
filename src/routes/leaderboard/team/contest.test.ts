@@ -9,7 +9,7 @@ import { leaderboardTeamContestRoute } from "./contest"
 
 describe("contest leaderboard 200", () => {
     const t = async (
-        params: { raid: string },
+        params: { dungeon: string },
         query?: { count?: number; search?: string; page?: number }
     ) => {
         const result = await leaderboardTeamContestRoute.$mock({ params, query })
@@ -17,10 +17,10 @@ describe("contest leaderboard 200", () => {
         return result
     }
 
-    test("vow", async () => {
+    test("vespers host", async () => {
         const result = await t(
             {
-                raid: "vowofthedisciple"
+                dungeon: "vespershost"
             },
             {
                 count: 10,
@@ -33,10 +33,10 @@ describe("contest leaderboard 200", () => {
         }
     })
 
-    test("levi", async () => {
+    test("sundered doctrine", async () => {
         const result = await t(
             {
-                raid: "leviathan"
+                dungeon: "sundereddoctrine"
             },
             {
                 count: 14,
@@ -52,7 +52,7 @@ describe("contest leaderboard 200", () => {
     test("search", async () => {
         const result = await t(
             {
-                raid: "kingsfall"
+                dungeon: "equilibrium"
             },
             {
                 count: 10,
@@ -72,7 +72,7 @@ describe("contest leaderboard 404", () => {
     test("player not found", async () => {
         const result = await leaderboardTeamContestRoute.$mock({
             params: {
-                raid: "rootofnightmares"
+                dungeon: "warlordsruin"
             },
             query: {
                 count: 10,
@@ -83,10 +83,10 @@ describe("contest leaderboard 404", () => {
         expectErr(result)
     })
 
-    test("raid not found", async () => {
+    test("dungeon not found", async () => {
         const result = await leaderboardTeamContestRoute.$mock({
             params: {
-                raid: "goofy"
+                dungeon: "goofy"
             },
             query: {
                 count: 10

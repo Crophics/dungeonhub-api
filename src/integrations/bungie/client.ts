@@ -40,7 +40,8 @@ export const bungiePlatformHttp = (opts: { ttl: number }) => ({
 
             const headers = new Headers(config.headers)
             headers.append("X-API-KEY", apiKey)
-            headers.append("User-Agent", `RaidHub-API/${apiVersion} (contact=admin@raidhub.io)`)
+            // Bungie asks for contact details here; add DungeonHub's once it has a public contact address.
+            headers.append("User-Agent", `DungeonHub-API/${apiVersion}`)
 
             const response = await fetch(config.url, {
                 method: config.method,

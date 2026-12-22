@@ -104,6 +104,7 @@ export const getPlayerActivityStats = async (membershipId: bigint | string) => {
                     FROM activity_version av2
                     WHERE av2.version_id = 32
                 ) fa_cact ON fa_cact.activity_id = activity_definition.id
+                WHERE activity_definition.is_dungeon
                 ORDER BY activity_definition.id`,
                 {
                     params: [membershipId],
@@ -193,7 +194,7 @@ export const getWorldFirstEntries = async (membershipId: bigint | string) => {
                     ) AS "isContest",
                     (CASE WHEN wf.instance_id IS NOT NULL THEN wf.date_completed < COALESCE(activity_definition.week_one_end, TIMESTAMP 'epoch') ELSE false END) AS "isWeekOne",
                     COALESCE(wf.is_challenge_mode, false) AS "isChallengeMode"
-                FROM world_first_contest_leaderboard wf
+                FROM dungeon_contest_leaderboard wf
                 JOIN activity_definition ON wf.activity_id = activity_definition.id
                 LEFT JOIN instance i ON i.instance_id = wf.instance_id
                 LEFT JOIN activity_version av ON av.hash = i.hash
@@ -204,7 +205,7 @@ export const getWorldFirstEntries = async (membershipId: bigint | string) => {
                 ) wf_cact ON wf_cact.activity_id = activity_definition.id
                 WHERE wf.membership_ids @> $1::jsonb
                     AND wf.rank <= 500
-                    AND activity_definition.is_raid = true
+                    AND activity_definition.is_dungeon = true
                 ORDER BY activity_definition.id ASC, wf.rank ASC;`,
                 { params: [`${[membershipId]}`] }
             )

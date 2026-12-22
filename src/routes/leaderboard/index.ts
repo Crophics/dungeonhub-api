@@ -1,10 +1,8 @@
 import { RaidHubRouter } from "@/core/RaidHubRouter"
 import { clanLeaderboardRoute } from "./clan"
+import { leaderboardIndividualDungeonRoute } from "./individual/dungeon"
 import { leaderboardIndividualGlobalRoute } from "./individual/global"
-import { leaderboardIndividualPantheonRoute } from "./individual/pantheon"
-import { leaderboardIndividualRaidRoute } from "./individual/raid"
 import { leaderboardTeamContestRoute } from "./team/contest"
-import { leaderboardTeamCustomRoute } from "./team/custom"
 import { leaderboardTeamFirstActivityVersionRoute } from "./team/first"
 
 export const leaderboardRouter = new RaidHubRouter({
@@ -14,10 +12,9 @@ export const leaderboardRouter = new RaidHubRouter({
             route: new RaidHubRouter({
                 routes: [
                     { path: "/global/:category", route: leaderboardIndividualGlobalRoute },
-                    { path: "/raid/:raid/:category", route: leaderboardIndividualRaidRoute },
                     {
-                        path: "/pantheon/:version/:category",
-                        route: leaderboardIndividualPantheonRoute
+                        path: "/dungeon/:dungeon/:category",
+                        route: leaderboardIndividualDungeonRoute
                     }
                 ]
             })
@@ -31,12 +28,8 @@ export const leaderboardRouter = new RaidHubRouter({
                         route: leaderboardTeamFirstActivityVersionRoute
                     },
                     {
-                        path: "/contest/:raid",
+                        path: "/contest/:dungeon",
                         route: leaderboardTeamContestRoute
-                    },
-                    {
-                        path: "/custom/pantheon-community-race",
-                        route: leaderboardTeamCustomRoute
                     }
                 ]
             })

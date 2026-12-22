@@ -210,124 +210,93 @@ describe("getLeaderboardEntryForInstance", () => {
     })
 })
 
-/** Same timing window as public PGCR [16326292274](https://raidhub.io/pgcr/16326292274): Standard clear during Desert Perpetual contest. */
-const DP_PGCR_EXAMPLE_COMPLETED_AT = "2025-07-21T01:16:02.000Z"
-const INSTANCE_DP_STANDARD = "999000000801"
-const INSTANCE_DP_CONTEST = "999000000802"
-const INSTANCE_VOW_STANDARD = "999000000803"
-const PUBLIC_DP_PGCR_INSTANCE_ID = "16326292274"
+/** During the Vesper's Host contest window (contest_end 2024-10-13T17:00Z). */
+const VH_CONTEST_WINDOW_COMPLETED_AT = "2024-10-12T10:00:00.000Z"
+/** Warlord's Ruin Day One (day_one_end 2023-12-02T17:00Z, no Contest version or contest_end). */
+const WR_DAY_ONE_COMPLETED_AT = "2023-12-02T10:00:00.000Z"
+const INSTANCE_VH_STANDARD = "999000000801"
+const INSTANCE_VH_CONTEST = "999000000802"
+const INSTANCE_WR_STANDARD = "999000000803"
+const FIXTURE_IDS = [INSTANCE_VH_STANDARD, INSTANCE_VH_CONTEST, INSTANCE_WR_STANDARD]
 
-describe("getInstance isContest (Desert Perpetual / pgcr 16326292274)", () => {
-    let dpStandardHash: string | null = null
-    let dpContestHash: string | null = null
-    let vowStandardHash: string | null = null
+describe("getInstance isContest (dungeons)", () => {
+    let vhStandardHash: string | null = null
+    let vhContestHash: string | null = null
+    let wrStandardHash: string | null = null
 
-    beforeAll(async () => {
-        const [dpStd, dpCst, vowStd] = await Promise.all([
-            fixtureDb.query<{ h: string }>(
-                `SELECT hash::text AS h FROM definitions.activity_version WHERE activity_id = 15 AND version_id = 1 LIMIT 1`
-            ),
-            fixtureDb.query<{ h: string }>(
-                `SELECT hash::text AS h FROM definitions.activity_version WHERE activity_id = 15 AND version_id = 32 LIMIT 1`
-            ),
-            fixtureDb.query<{ h: string }>(
-                `SELECT hash::text AS h FROM definitions.activity_version WHERE activity_id = 10 AND version_id = 1 LIMIT 1`
+    const hashFor = async (activityId: number, versionId: number) =>
+        (
+            await fixtureDb.query<{ h: string }>(
+                `SELECT hash::text AS h FROM definitions.activity_version WHERE activity_id = $1 AND version_id = $2 ORDER BY hash LIMIT 1`,
+                [activityId, versionId]
             )
-        ])
-        dpStandardHash = dpStd.rows[0]?.h ?? null
-        dpContestHash = dpCst.rows[0]?.h ?? null
-        vowStandardHash = vowStd.rows[0]?.h ?? null
+        ).rows[0]?.h ?? null
 
-        if (!dpStandardHash || !dpContestHash) {
-            return
-        }
-
-        for (const id of [INSTANCE_DP_STANDARD, INSTANCE_DP_CONTEST, INSTANCE_VOW_STANDARD]) {
-            await fixtureDb.query(`DELETE FROM core.instance WHERE instance_id = $1::bigint`, [id])
-        }
-
-        await fixtureDb.query(
+    const insert = (instanceId: string, hash: string, completedAt: string) =>
+        fixtureDb.query(
             `INSERT INTO core.instance (
                 instance_id, hash, score, flawless, completed, fresh, player_count,
                 date_started, date_completed, duration, platform_type, is_whitelisted, skull_hashes
-            ) VALUES
-            ($1::bigint, $2::bigint, 0, false, true, true, 6, $5::timestamptz, $5::timestamptz, 732, 3, false, ARRAY[]::bigint[]),
-            ($3::bigint, $4::bigint, 0, false, true, true, 6, $5::timestamptz, $5::timestamptz, 732, 3, false, ARRAY[]::bigint[])`,
-            [
-                INSTANCE_DP_STANDARD,
-                dpStandardHash,
-                INSTANCE_DP_CONTEST,
-                dpContestHash,
-                DP_PGCR_EXAMPLE_COMPLETED_AT
-            ]
+            ) VALUES ($1::bigint, $2::bigint, 0, false, true, true, 3, $3::timestamptz, $3::timestamptz, 1800, 3, false, ARRAY[]::bigint[])`,
+            [instanceId, hash, completedAt]
         )
 
-        if (vowStandardHash) {
-            await fixtureDb.query(
-                `INSERT INTO core.instance (
-                    instance_id, hash, score, flawless, completed, fresh, player_count,
-                    date_started, date_completed, duration, platform_type, is_whitelisted, skull_hashes
-                ) VALUES (
-                    $1::bigint, $2::bigint, 0, false, true, true, 6,
-                    '2022-03-06T12:00:00Z'::timestamptz, '2022-03-06T12:30:00Z'::timestamptz, 1800, 3, false, ARRAY[]::bigint[]
-                )`,
-                [INSTANCE_VOW_STANDARD, vowStandardHash]
-            )
+    beforeAll(async () => {
+        ;[vhStandardHash, vhContestHash, wrStandardHash] = await Promise.all([
+            hashFor(9, 1),
+            hashFor(9, 32),
+            hashFor(8, 1)
+        ])
+        for (const id of FIXTURE_IDS) {
+            await fixtureDb.query(`DELETE FROM core.instance WHERE instance_id = $1::bigint`, [id])
+        }
+        if (vhStandardHash && vhContestHash) {
+            await insert(INSTANCE_VH_STANDARD, vhStandardHash, VH_CONTEST_WINDOW_COMPLETED_AT)
+            await insert(INSTANCE_VH_CONTEST, vhContestHash, VH_CONTEST_WINDOW_COMPLETED_AT)
+        }
+        if (wrStandardHash) {
+            await insert(INSTANCE_WR_STANDARD, wrStandardHash, WR_DAY_ONE_COMPLETED_AT)
         }
     })
 
     afterAll(async () => {
-        for (const id of [INSTANCE_DP_STANDARD, INSTANCE_DP_CONTEST, INSTANCE_VOW_STANDARD]) {
+        for (const id of FIXTURE_IDS) {
             await fixtureDb.query(`DELETE FROM core.instance WHERE instance_id = $1::bigint`, [id])
         }
     })
 
-    test("Desert Perpetual Standard during contest window → isContest false (pgcr 16326292274 scenario)", async () => {
-        if (!dpStandardHash || !dpContestHash) {
+    const requireSeed = (hash: string | null, what: string) => {
+        if (!hash) {
             throw new Error(
-                "Missing definitions.activity_version for Desert Perpetual (activity_id 15) versions 1 and 32 — run Services migrations + seeds."
+                `Missing definitions.activity_version for ${what}: run Services migrations + seeds.`
             )
         }
-        const row = await getInstance(INSTANCE_DP_STANDARD)
+    }
+
+    test("Vesper's Host Standard during the contest window → isContest false", async () => {
+        requireSeed(vhStandardHash, "Vesper's Host (9) Standard")
+        const row = await getInstance(INSTANCE_VH_STANDARD)
         expect(row).not.toBeNull()
-        expect(row!.activityId).toBe(15)
+        expect(row!.activityId).toBe(9)
         expect(row!.versionId).toBe(1)
         expect(row!.isContest).toBe(false)
+        expect(row!.isDayOne).toBe(true)
     })
 
-    test("Desert Perpetual contest hash during contest window → isContest true", async () => {
-        if (!dpStandardHash || !dpContestHash) {
-            throw new Error(
-                "Missing definitions.activity_version for Desert Perpetual (activity_id 15) versions 1 and 32 — run Services migrations + seeds."
-            )
-        }
-        const row = await getInstance(INSTANCE_DP_CONTEST)
+    test("Vesper's Host Contest during the contest window → isContest true", async () => {
+        requireSeed(vhContestHash, "Vesper's Host (9) Contest")
+        const row = await getInstance(INSTANCE_VH_CONTEST)
         expect(row).not.toBeNull()
-        expect(row!.activityId).toBe(15)
         expect(row!.versionId).toBe(32)
         expect(row!.isContest).toBe(true)
     })
 
-    test("legacy raid (no version 32 row): Standard before contest_end → isContest true", async () => {
-        if (!vowStandardHash) {
-            throw new Error(
-                "Missing definitions.activity_version for Vow (activity_id 10) version 1 — run Services migrations + seeds."
-            )
-        }
-        const row = await getInstance(INSTANCE_VOW_STANDARD)
+    test("Warlord's Ruin (no Contest version) on Day One → Day One, not Contest", async () => {
+        requireSeed(wrStandardHash, "Warlord's Ruin (8) Standard")
+        const row = await getInstance(INSTANCE_WR_STANDARD)
         expect(row).not.toBeNull()
-        expect(row!.activityId).toBe(10)
-        expect(row!.versionId).toBe(1)
-        expect(row!.isContest).toBe(true)
-    })
-
-    test("optional: public PGCR 16326292274 row when present in DB", async () => {
-        const row = await getInstance(PUBLIC_DP_PGCR_INSTANCE_ID)
-        if (row === null) {
-            return
-        }
-        expect(row.activityId).toBe(15)
-        expect(row.versionId).toBe(1)
-        expect(row.isContest).toBe(false)
+        expect(row!.activityId).toBe(8)
+        expect(row!.isContest).toBe(false)
+        expect(row!.isDayOne).toBe(true)
     })
 })

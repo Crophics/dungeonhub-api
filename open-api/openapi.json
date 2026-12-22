@@ -1,17 +1,13 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "RaidHub API",
-    "description": "The Semi-public API for RaidHub",
-    "version": "1.3.4",
-    "contact": {
-      "name": "RaidHub Admin",
-      "email": "admin@raidhub.io"
-    }
+    "title": "DungeonHub API",
+    "description": "The semi-public API for DungeonHub, the Destiny 2 dungeon tracker",
+    "version": "1.3.4"
   },
   "servers": [
     {
-      "url": "https://api.raidhub.io"
+      "url": "/"
     }
   ],
   "security": [
@@ -37,8 +33,7 @@
           "PGCRNotFoundError",
           "PlayerNotOnLeaderboardError",
           "PlayerNotInInstance",
-          "RaidNotFoundError",
-          "PantheonVersionNotFoundError",
+          "DungeonNotFoundError",
           "InvalidActivityVersionComboError",
           "ClanNotFoundError",
           "AdminQuerySyntaxError",
@@ -337,7 +332,7 @@
           },
           "isContest": {
             "type": "boolean",
-            "description": "If this clear was contest mode: when the activity exposes version_id 32 (contest) on activity_version, true only for that version while still before contest_end; otherwise true when completed before contest_end (legacy raids)."
+            "description": "If this clear was contest mode: when the activity exposes version_id 32 (contest) on activity_version, true only for that version while still before contest_end; otherwise true when completed before contest_end."
           },
           "isWeekOne": {
             "type": "boolean",
@@ -541,7 +536,7 @@
       },
       "CheatCheckBitmask": {
         "type": "string",
-        "description": "A bitmask of flagged heuristics:\n2^0 = Manual\n2^1 = Leviathan\n2^2 = EaterOfWorlds\n2^3 = SpireOfStars\n2^4 = LastWish\n2^5 = ScourgeOfThePast\n2^6 = CrownOfSorrow\n2^7 = GardenOfSalvation\n2^8 = DeepStoneCrypt\n2^9 = VaultOfGlass\n2^10 = VowOfTheDisciple\n2^11 = KingsFall\n2^12 = RootOfNightmares\n2^13 = CrotasEnd\n2^14 = SalvationsEdge\n2^15 = Raid15\n2^16 = Raid16\n2^17 = Raid17\n2^18 = Raid18\n2^19 = Raid19\n2^20 = Raid20\n2^21 = Raid21\n2^22 = Raid22\n2^23 = Raid23\n2^24 = Raid24\n2^25 = Raid25\n2^26 = Raid26\n2^27 = Raid27\n2^28 = Raid28\n2^29 = Raid29\n2^30 = Raid30\n2^31 = Raid31\n2^32 = Raid32\n2^33 = Pantheon\n2^34 = Bit34\n2^35 = Bit35\n2^36 = Bit36\n2^37 = Bit37\n2^38 = Bit38\n2^39 = Bit39\n2^40 = Bit40\n2^41 = Bit41\n2^42 = Bit42\n2^43 = Bit43\n2^44 = Bit44\n2^45 = Bit45\n2^46 = Bit46\n2^47 = PlayerHeavyAmmoKills\n2^48 = FastLowmanCheckpoint\n2^49 = UnlikelyLowman\n2^50 = PlayerKillsShare\n2^51 = TimeDilation\n2^52 = FirstClear\n2^53 = Solo\n2^54 = TotalInstanceKills\n2^55 = TwoPlusCheaters\n2^56 = PlayerTotalKills\n2^57 = PlayerWeaponDiversity\n2^58 = PlayerSuperKills\n2^59 = PlayerGrenadeKills\n2^60 = TooFast\n2^61 = TooFewPlayersFresh\n2^62 = TooFewPlayersCheckpoint",
+        "description": "A bitmask of flagged heuristics:\n2^0 = Manual\n2^1 = ShatteredThrone\n2^2 = PitOfHeresy\n2^3 = Prophecy\n2^4 = GraspOfAvarice\n2^5 = Duality\n2^6 = SpireOfTheWatcher\n2^7 = GhostsOfTheDeep\n2^8 = WarlordsRuin\n2^9 = VespersHost\n2^10 = SunderedDoctrine\n2^11 = Equilibrium\n2^12 = Dungeon12\n2^13 = Dungeon13\n2^14 = Dungeon14\n2^15 = Dungeon15\n2^16 = Dungeon16\n2^17 = Dungeon17\n2^18 = Dungeon18\n2^19 = Dungeon19\n2^20 = Dungeon20\n2^21 = Dungeon21\n2^22 = Dungeon22\n2^23 = Dungeon23\n2^24 = Dungeon24\n2^25 = Dungeon25\n2^26 = Dungeon26\n2^27 = Dungeon27\n2^28 = Dungeon28\n2^29 = Dungeon29\n2^30 = Dungeon30\n2^31 = Dungeon31\n2^32 = Dungeon32\n2^33 = Bit33\n2^34 = Bit34\n2^35 = Bit35\n2^36 = Bit36\n2^37 = Bit37\n2^38 = Bit38\n2^39 = Bit39\n2^40 = Bit40\n2^41 = Bit41\n2^42 = Bit42\n2^43 = Bit43\n2^44 = Bit44\n2^45 = Bit45\n2^46 = RestrictedPGCR\n2^47 = PlayerHeavyAmmoKills\n2^48 = FastLowmanCheckpoint\n2^49 = UnlikelyLowman\n2^50 = PlayerKillsShare\n2^51 = TimeDilation\n2^52 = FirstClear\n2^53 = Solo\n2^54 = TotalInstanceKills\n2^55 = TwoPlusCheaters\n2^56 = PlayerTotalKills\n2^57 = PlayerWeaponDiversity\n2^58 = PlayerSuperKills\n2^59 = PlayerGrenadeKills\n2^60 = TooFast\n2^61 = TooFewPlayersCheckpoint\n2^62 = TooFewPlayersFresh",
         "format": "int64"
       },
       "InstanceBlacklist": {
@@ -1096,11 +1091,11 @@
           "versionName": {
             "type": "string"
           },
-          "isRaid": {
+          "isDungeon": {
             "type": "boolean"
           }
         },
-        "required": ["activityName", "versionName", "isRaid"]
+        "required": ["activityName", "versionName", "isDungeon"]
       },
       "InstanceCharacterWeapon": {
         "type": "object",
@@ -1310,17 +1305,6 @@
         },
         "required": ["position", "rank", "value", "playerInfo"]
       },
-      "IndividualGlobalLeaderboardCategory": {
-        "type": "string",
-        "enum": [
-          "clears",
-          "full-clears",
-          "sherpas",
-          "speedrun",
-          "world-first-rankings",
-          "in-raid-time"
-        ]
-      },
       "LeaderboardPagination": {
         "type": "object",
         "properties": {
@@ -1345,6 +1329,18 @@
         },
         "description": "Pagination parameters for leaderboard data"
       },
+      "IndividualGlobalLeaderboardCategory": {
+        "type": "string",
+        "enum": [
+          "clears",
+          "full-clears",
+          "sherpas",
+          "speedrun",
+          "world-first-rankings",
+          "in-dungeon-time"
+        ],
+        "description": "Global dungeon categories. `speedrun` is the sum of a player's best fresh clear of every non-sunset dungeon; `world-first-rankings` ranks the Dungeon Contest / Day One score; `full-clears` counts fresh clears."
+      },
       "ActivityDefinition": {
         "type": "object",
         "properties": {
@@ -1362,7 +1358,7 @@
           "isSunset": {
             "type": "boolean"
           },
-          "isRaid": {
+          "isDungeon": {
             "type": "boolean"
           },
           "releaseDate": {
@@ -1400,7 +1396,7 @@
           "name",
           "path",
           "isSunset",
-          "isRaid",
+          "isDungeon",
           "releaseDate",
           "dayOneEnd",
           "contestEnd",
@@ -1409,46 +1405,20 @@
           "splashSlug"
         ],
         "additionalProperties": false,
-        "description": "The definition of an activity in the RaidHub database.",
+        "description": "The definition of a dungeon in the DungeonHub database.",
         "examples": [
           {
             "id": 9,
-            "name": "Vault of Glass",
-            "path": "vaultofglass",
+            "name": "Vesper's Host",
+            "path": "vespershost",
             "isSunset": false,
-            "isRaid": true,
-            "releaseDate": "2021-05-22T00:00:00.000Z",
-            "dayOneEnd": "2021-05-23T00:00:00.000Z",
-            "contestEnd": "2021-05-23T00:00:00.000Z",
-            "weekOneEnd": "2021-05-25T00:00:00.000Z",
-            "milestoneHash": 1888320892,
-            "splashSlug": "vog"
-          },
-          {
-            "id": 101,
-            "name": "The Pantheon",
-            "path": "pantheon",
-            "isSunset": true,
-            "isRaid": false,
-            "releaseDate": "2024-04-30T17:00:00.000Z",
-            "dayOneEnd": null,
-            "contestEnd": null,
-            "weekOneEnd": null,
+            "isDungeon": true,
+            "releaseDate": "2024-10-11T17:00:00.000Z",
+            "dayOneEnd": "2024-10-12T17:00:00.000Z",
+            "contestEnd": "2024-10-13T17:00:00.000Z",
+            "weekOneEnd": "2024-10-15T17:00:00.000Z",
             "milestoneHash": null,
-            "splashSlug": "pantheon"
-          },
-          {
-            "id": 102,
-            "name": "Pantheon",
-            "path": "pantheon",
-            "isSunset": false,
-            "isRaid": false,
-            "releaseDate": "2026-06-09T17:00:00.000Z",
-            "dayOneEnd": null,
-            "contestEnd": null,
-            "weekOneEnd": null,
-            "milestoneHash": null,
-            "splashSlug": "pantheon2"
+            "splashSlug": "vespershost"
           }
         ]
       },
@@ -1500,7 +1470,7 @@
       "ImageSize": {
         "type": "string",
         "enum": ["tiny", "small", "medium", "large", "xlarge", "full"],
-        "description": "The size of a RaidHub CDN hosted image.",
+        "description": "The size of a CDN hosted image.",
         "example": "medium"
       },
       "ImageContentData": {
@@ -1527,14 +1497,14 @@
         },
         "required": ["slug", "size", "fileName", "fileFormat", "path", "url"],
         "additionalProperties": false,
-        "description": "A URL to a piece of content hosted on the RaidHub CDN.",
+        "description": "A splash image: a CDN URL under CDN_SPLASH_BASE_URL, or the relative Web-App placeholder when no CDN is configured.",
         "example": {
-          "slug": "vog",
+          "slug": "vespershost",
           "size": "medium",
           "fileName": "medium.jpg",
           "fileFormat": "jpg",
-          "path": "content/splash/vog/medium.jpg",
-          "url": "https://cdn.raidhub.io/content/splash/vog/medium.jpg"
+          "path": "content/splash/vespershost/medium.jpg",
+          "url": "https://cdn.example.com/splash/vespershost/medium.jpg"
         }
       },
       "VersionDefinition": {
@@ -1569,7 +1539,7 @@
           "isChallengeMode"
         ],
         "additionalProperties": false,
-        "description": "The definition of a version in the RaidHub database.",
+        "description": "The definition of a version in the DungeonHub database.",
         "examples": [
           {
             "id": 1,
@@ -1579,24 +1549,10 @@
             "isChallengeMode": false
           },
           {
-            "id": 129,
-            "name": "Oryx Exalted",
-            "path": "oryx",
-            "associatedActivityId": 101,
-            "isChallengeMode": false
-          },
-          {
-            "id": 132,
-            "name": "Calus Resplendent",
-            "path": "calus",
-            "associatedActivityId": 102,
-            "isChallengeMode": false
-          },
-          {
-            "id": 133,
-            "name": "Morgeth Surpassing",
-            "path": "morgeth",
-            "associatedActivityId": 102,
+            "id": 64,
+            "name": "Explorer",
+            "path": "explorer",
+            "associatedActivityId": null,
             "isChallengeMode": false
           }
         ]
@@ -1919,7 +1875,7 @@
                     "requireCompleted": {
                       "type": "boolean"
                     },
-                    "raids": {
+                    "dungeons": {
                       "type": "array",
                       "items": {
                         "type": "integer",
@@ -1947,7 +1903,7 @@
                     "requireCompleted": {
                       "type": "boolean"
                     },
-                    "raids": {
+                    "dungeons": {
                       "type": "array",
                       "items": {
                         "type": "integer",
@@ -2105,7 +2061,7 @@
                     "requireCompleted": {
                       "type": "boolean"
                     },
-                    "raidIds": {
+                    "dungeonIds": {
                       "type": "array",
                       "items": {
                         "type": "integer",
@@ -2117,7 +2073,7 @@
                     "membershipId",
                     "requireFresh",
                     "requireCompleted",
-                    "raidIds"
+                    "dungeonIds"
                   ]
                 }
               },
@@ -2136,7 +2092,7 @@
                     "requireCompleted": {
                       "type": "boolean"
                     },
-                    "raidIds": {
+                    "dungeonIds": {
                       "type": "array",
                       "items": {
                         "type": "integer",
@@ -2148,7 +2104,7 @@
                     "groupId",
                     "requireFresh",
                     "requireCompleted",
-                    "raidIds"
+                    "dungeonIds"
                   ]
                 }
               }
@@ -2200,92 +2156,23 @@
               },
               "required": ["activityId", "versionId"]
             },
-            "description": "The mapping of each Bungie.net hash to a RaidHub activityId and versionId"
+            "description": "The mapping of each Bungie.net hash to a DungeonHub activityId and versionId"
           },
           "activityDefinitions": {
             "type": "object",
             "additionalProperties": {
               "$ref": "#/components/schemas/ActivityDefinition"
             },
-            "description": "The mapping of each RaidHub activityId to its definition"
+            "description": "The mapping of each DungeonHub activityId to its definition"
           },
           "versionDefinitions": {
             "type": "object",
             "additionalProperties": {
               "$ref": "#/components/schemas/VersionDefinition"
             },
-            "description": "The mapping of each RaidHub versionId to its definition"
+            "description": "The mapping of each DungeonHub versionId to its definition"
           },
-          "listedRaidIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "exclusiveMinimum": true
-            },
-            "minItems": 8,
-            "description": "The list of all activityId in order of newest to oldest"
-          },
-          "sunsetRaidIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "exclusiveMinimum": true
-            },
-            "description": "The list of inactive raid activityId"
-          },
-          "prestigeRaidIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "exclusiveMinimum": true
-            },
-            "minItems": 3,
-            "description": "The list of raid activityId which had a prestige mode"
-          },
-          "masterRaidIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "exclusiveMinimum": true
-            },
-            "minItems": 5,
-            "description": "The list of raid activityId which have a master mode"
-          },
-          "contestRaidIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "exclusiveMinimum": true
-            },
-            "minItems": 8,
-            "description": "The list of raid activityId which had a contest mode"
-          },
-          "resprisedRaidIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "exclusiveMinimum": true
-            },
-            "minItems": 3,
-            "description": "The list of raid activityId which have been reprised from Destiny 1"
-          },
-          "resprisedChallengeVersionIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "exclusiveMinimum": true
-            },
-            "minItems": 3,
-            "description": "The list of version versionId which are the challenge mode for reprised raids"
-          },
-          "pantheonIds": {
+          "listedDungeonIds": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -2293,25 +2180,67 @@
               "exclusiveMinimum": true
             },
             "minItems": 1,
-            "description": "The list of activityId for Pantheon"
+            "description": "Every dungeon activityId, newest first, with sunset dungeons last"
           },
-          "pantheonVersionIds": {
+          "sunsetDungeonIds": {
             "type": "array",
             "items": {
               "type": "integer",
               "minimum": 0,
               "exclusiveMinimum": true
             },
-            "description": "Active Pantheon versionId values in display order"
+            "description": "The list of sunset dungeon activityId"
           },
-          "pantheonSunsetVersionIds": {
+          "masterDungeonIds": {
             "type": "array",
             "items": {
               "type": "integer",
               "minimum": 0,
               "exclusiveMinimum": true
             },
-            "description": "Sunset Pantheon versionId values in display order"
+            "description": "The list of dungeon activityId which have a Master version"
+          },
+          "contestDungeonIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "description": "The list of dungeon activityId which had a Contest version or window"
+          },
+          "riteOfTheNineDungeonIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "description": "The list of dungeon activityId which have Rite of the Nine versions"
+          },
+          "standardVersionId": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "masterVersionId": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "contestVersionId": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "riteOfTheNineVersionIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "description": "Rite of the Nine versionId values (Explorer, Eternity, Ultimatum). They count toward the parent dungeon's clears but are never Standard, Master or Contest."
           },
           "versionsForActivity": {
             "type": "object",
@@ -2361,7 +2290,7 @@
                 "$ref": "#/components/schemas/ImageContentData"
               }
             },
-            "description": "The mapping of each RaidHub activityId to its splash image URLs"
+            "description": "The mapping of each DungeonHub activityId to its splash image URLs"
           },
           "versionSplashUrls": {
             "type": "object",
@@ -2371,44 +2300,35 @@
                 "$ref": "#/components/schemas/ImageContentData"
               }
             },
-            "description": "The mapping of each RaidHub versionId to its splash image URLs"
+            "description": "The mapping of each DungeonHub versionId to its splash image URLs"
           },
           "checkpointNames": {
             "type": "object",
             "additionalProperties": {
               "type": "string"
             },
-            "description": "The checkpoint encounter name for each raid activityId, used in lowman tag labels"
-          },
-          "versionCheckpointNames": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "The checkpoint encounter name for each Pantheon versionId, used in lowman tag labels"
+            "description": "The final-encounter (checkpoint) name for each dungeon activityId"
           }
         },
         "required": [
           "hashes",
           "activityDefinitions",
           "versionDefinitions",
-          "listedRaidIds",
-          "sunsetRaidIds",
-          "prestigeRaidIds",
-          "masterRaidIds",
-          "contestRaidIds",
-          "resprisedRaidIds",
-          "resprisedChallengeVersionIds",
-          "pantheonIds",
-          "pantheonVersionIds",
-          "pantheonSunsetVersionIds",
+          "listedDungeonIds",
+          "sunsetDungeonIds",
+          "masterDungeonIds",
+          "contestDungeonIds",
+          "riteOfTheNineDungeonIds",
+          "standardVersionId",
+          "masterVersionId",
+          "contestVersionId",
+          "riteOfTheNineVersionIds",
           "versionsForActivity",
           "rankingTiers",
           "feats",
           "splashUrls",
           "versionSplashUrls",
-          "checkpointNames",
-          "versionCheckpointNames"
+          "checkpointNames"
         ],
         "additionalProperties": false
       },
@@ -2772,7 +2692,7 @@
         },
         "required": ["membershipId"]
       },
-      "LeaderboardIndividualRaidResponse": {
+      "LeaderboardIndividualDungeonResponse": {
         "oneOf": [
           {
             "type": "object",
@@ -2836,87 +2756,14 @@
           }
         ]
       },
-      "RaidNotFoundError": {
+      "DungeonNotFoundError": {
         "type": "object",
         "properties": {
-          "raid": {
+          "dungeon": {
             "type": "string"
           }
         },
-        "required": ["raid"]
-      },
-      "LeaderboardIndividualPantheonResponse": {
-        "oneOf": [
-          {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": ["team"]
-              },
-              "format": {
-                "type": "string",
-                "enum": ["duration", "numerical"]
-              },
-              "page": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "count": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "entries": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/TeamLeaderboardEntry"
-                }
-              }
-            },
-            "required": ["type", "format", "page", "count", "entries"]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": ["individual"]
-              },
-              "format": {
-                "type": "string",
-                "enum": ["duration", "numerical"]
-              },
-              "page": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "count": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "entries": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/IndividualLeaderboardEntry"
-                }
-              }
-            },
-            "required": ["type", "format", "page", "count", "entries"]
-          }
-        ]
-      },
-      "PantheonVersionNotFoundError": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string"
-          }
-        },
-        "required": ["path"]
+        "required": ["dungeon"]
       },
       "LeaderboardTeamFirstResponse": {
         "oneOf": [
@@ -2995,70 +2842,6 @@
         "required": ["activity", "version"]
       },
       "LeaderboardTeamContestResponse": {
-        "oneOf": [
-          {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": ["team"]
-              },
-              "format": {
-                "type": "string",
-                "enum": ["duration", "numerical"]
-              },
-              "page": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "count": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "entries": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/TeamLeaderboardEntry"
-                }
-              }
-            },
-            "required": ["type", "format", "page", "count", "entries"]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": ["individual"]
-              },
-              "format": {
-                "type": "string",
-                "enum": ["duration", "numerical"]
-              },
-              "page": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "count": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "entries": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/IndividualLeaderboardEntry"
-                }
-              }
-            },
-            "required": ["type", "format", "page", "count", "entries"]
-          }
-        ]
-      },
-      "LeaderboardTeamCustomPantheonCommunityRaceResponse": {
         "oneOf": [
           {
             "type": "object",
@@ -3790,7 +3573,7 @@
                     "requireCompleted": {
                       "type": "boolean"
                     },
-                    "raidIds": {
+                    "dungeonIds": {
                       "type": "array",
                       "items": {
                         "type": "integer",
@@ -3802,7 +3585,7 @@
                     "membershipId",
                     "requireFresh",
                     "requireCompleted",
-                    "raidIds"
+                    "dungeonIds"
                   ]
                 }
               },
@@ -3821,7 +3604,7 @@
                     "requireCompleted": {
                       "type": "boolean"
                     },
-                    "raidIds": {
+                    "dungeonIds": {
                       "type": "array",
                       "items": {
                         "type": "integer",
@@ -3833,7 +3616,7 @@
                     "groupId",
                     "requireFresh",
                     "requireCompleted",
-                    "raidIds"
+                    "dungeonIds"
                   ]
                 }
               }
@@ -3879,7 +3662,7 @@
   "paths": {
     "/manifest": {
       "get": {
-        "description": "The RaidHub manifest provides definitions for all activities and versions in the RaidHub database.",
+        "description": "The DungeonHub manifest provides definitions for all dungeons and versions in the DungeonHub database.",
         "summary": "/manifest",
         "responses": {
           "200": {
@@ -4023,7 +3806,7 @@
     },
     "/status": {
       "get": {
-        "description": "Get the status of the RaidHub Services. Atlas: The PGCR crawler. Floodgates: The queue system for redacted PGCRs from bungie, almost exclusively during contest mode.",
+        "description": "Get the status of the DungeonHub Services. Atlas: The PGCR crawler. Floodgates: The queue system for redacted PGCRs from bungie, almost exclusively during contest mode.",
         "summary": "/status",
         "responses": {
           "200": {
@@ -4195,7 +3978,7 @@
     },
     "/player/search": {
       "get": {
-        "description": "Search for players in the RaidHub database by Bungie name or platform display name. \nPlayers who have not attempted a raid may not appear in the search results. \nResults are ordered by a combination of the number of raid completions and last played date.",
+        "description": "Search for players in the DungeonHub database by Bungie name or platform display name. \nPlayers who have not attempted a dungeon may not appear in the search results. \nResults are ordered by a combination of the number of dungeon completions and last played date.",
         "summary": "/player/search",
         "parameters": [
           {
@@ -4429,7 +4212,7 @@
     },
     "/player/basic/batch": {
       "post": {
-        "description": "Batch variant of `/player/{membershipId}/basic`. Resolves up to 12 players in one round-trip.",
+        "description": "Batch variant of `/player/{membershipId}/basic`. Resolves up to 6 players (two dungeon fireteams) in one round-trip.",
         "summary": "/player/basic/batch",
         "requestBody": {
           "required": true,
@@ -4445,7 +4228,7 @@
                       "pattern": "^\\d+n?$"
                     },
                     "minItems": 1,
-                    "maxItems": 12
+                    "maxItems": 6
                   }
                 },
                 "required": ["membershipIds"]
@@ -5117,7 +4900,7 @@
     },
     "/player/{membershipId}/profile": {
       "get": {
-        "description": "Get a player's profile information. This includes global stats, activity stats, and world first entries. \nThis is used to hydrate the RaidHub profile page",
+        "description": "Get a player's profile information. This includes global stats, activity stats, and world first entries. \nThis is used to hydrate the DungeonHub profile page",
         "summary": "/player/{membershipId}/profile",
         "security": [
           {
@@ -5612,9 +5395,9 @@
                 "type": "string",
                 "pattern": "^\\d+n?$"
               },
-              "maxItems": 6,
+              "maxItems": 2,
               "default": [],
-              "description": "A comma-separated list of up to 6 membershipIds the must be present in the instance. You do not need to include the target membershipId from the path parameter in this list."
+              "description": "A comma-separated list of up to 2 membershipIds that must be present in the instance (a dungeon fireteam is 3 players). You do not need to include the target membershipId from the path parameter in this list."
             },
             "required": false,
             "name": "membershipIds",
@@ -6013,7 +5796,7 @@
     },
     "/instance/{instanceId}": {
       "get": {
-        "description": "/activity is deprecated. Use /instance now. This returns a PGCR object with a shape more aligned with how RaidHub displays PGCRs.",
+        "description": "/activity is deprecated. Use /instance now. This returns a PGCR object with a shape more aligned with how DungeonHub displays PGCRs.",
         "summary": "/instance/{instanceId}",
         "parameters": [
           {
@@ -6221,7 +6004,7 @@
     },
     "/leaderboard/individual/global/{category}": {
       "get": {
-        "description": "Individual leaderboards across all raids",
+        "description": "Individual leaderboards across all dungeons",
         "summary": "/leaderboard/individual/global/{category}",
         "parameters": [
           {
@@ -6229,6 +6012,7 @@
               "$ref": "#/components/schemas/IndividualGlobalLeaderboardCategory"
             },
             "required": true,
+            "description": "Global dungeon categories. `speedrun` is the sum of a player's best fresh clear of every non-sunset dungeon; `world-first-rankings` ranks the Dungeon Contest / Day One score; `full-clears` counts fresh clears.",
             "name": "category",
             "in": "path"
           },
@@ -6487,17 +6271,17 @@
         }
       }
     },
-    "/leaderboard/individual/raid/{raid}/{category}": {
+    "/leaderboard/individual/dungeon/{dungeon}/{category}": {
       "get": {
-        "description": "Individual leaderboards for a specific raid",
-        "summary": "/leaderboard/individual/raid/{raid}/{category}",
+        "description": "Individual leaderboards for a specific dungeon",
+        "summary": "/leaderboard/individual/dungeon/{dungeon}/{category}",
         "parameters": [
           {
             "schema": {
               "type": "string"
             },
             "required": true,
-            "name": "raid",
+            "name": "dungeon",
             "in": "path"
           },
           {
@@ -6560,7 +6344,7 @@
                       "enum": [true]
                     },
                     "response": {
-                      "$ref": "#/components/schemas/LeaderboardIndividualRaidResponse"
+                      "$ref": "#/components/schemas/LeaderboardIndividualDungeonResponse"
                     }
                   },
                   "required": ["minted", "success", "response"]
@@ -6692,308 +6476,10 @@
                         },
                         "code": {
                           "type": "string",
-                          "enum": ["RaidNotFoundError"]
+                          "enum": ["DungeonNotFoundError"]
                         },
                         "error": {
-                          "$ref": "#/components/schemas/RaidNotFoundError"
-                        }
-                      },
-                      "required": ["minted", "success", "code", "error"]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "minted": {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        "success": {
-                          "type": "boolean",
-                          "enum": [false]
-                        },
-                        "code": {
-                          "type": "string",
-                          "enum": ["PathValidationError"]
-                        },
-                        "error": {
-                          "$ref": "#/components/schemas/PathValidationError"
-                        }
-                      },
-                      "required": ["minted", "success", "code", "error"]
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "minted": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "success": {
-                      "type": "boolean",
-                      "enum": [false]
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": ["RateLimitError"]
-                    },
-                    "error": {
-                      "$ref": "#/components/schemas/RateLimitError"
-                    }
-                  },
-                  "required": ["minted", "success", "code", "error"]
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "minted": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "success": {
-                      "type": "boolean",
-                      "enum": [false]
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": ["InternalServerError"]
-                    },
-                    "error": {
-                      "$ref": "#/components/schemas/InternalServerError"
-                    }
-                  },
-                  "required": ["minted", "success", "code", "error"]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/leaderboard/individual/pantheon/{version}/{category}": {
-      "get": {
-        "description": "Individual leaderboards for a specific pantheon version",
-        "summary": "/leaderboard/individual/pantheon/{version}/{category}",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string"
-            },
-            "required": true,
-            "name": "version",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": ["clears", "freshClears", "score"]
-            },
-            "required": true,
-            "name": "category",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 10,
-              "maximum": 100,
-              "default": 50
-            },
-            "required": false,
-            "name": "count",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^\\d+n?$"
-            },
-            "required": false,
-            "name": "search",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "exclusiveMinimum": true,
-              "maximum": 100000,
-              "default": 1,
-              "description": "Page number of leaderboard data. Ignored if `search` is provided. Defaults to 1"
-            },
-            "required": false,
-            "name": "page",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "minted": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "success": {
-                      "type": "boolean",
-                      "enum": [true]
-                    },
-                    "response": {
-                      "$ref": "#/components/schemas/LeaderboardIndividualPantheonResponse"
-                    }
-                  },
-                  "required": ["minted", "success", "response"]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "minted": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "success": {
-                      "type": "boolean",
-                      "enum": [false]
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": ["QueryValidationError"]
-                    },
-                    "error": {
-                      "$ref": "#/components/schemas/QueryValidationError"
-                    }
-                  },
-                  "required": ["minted", "success", "code", "error"]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "minted": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "success": {
-                      "type": "boolean",
-                      "enum": [false]
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": ["ApiKeyError"]
-                    },
-                    "error": {
-                      "$ref": "#/components/schemas/ApiKeyError"
-                    }
-                  },
-                  "required": ["minted", "success", "code", "error"]
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "minted": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "success": {
-                      "type": "boolean",
-                      "enum": [false]
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": ["InsufficientPermissionsError"]
-                    },
-                    "error": {
-                      "$ref": "#/components/schemas/InsufficientPermissionsError"
-                    }
-                  },
-                  "required": ["minted", "success", "code", "error"]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "minted": {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        "success": {
-                          "type": "boolean",
-                          "enum": [false]
-                        },
-                        "code": {
-                          "type": "string",
-                          "enum": ["PlayerNotOnLeaderboardError"]
-                        },
-                        "error": {
-                          "$ref": "#/components/schemas/PlayerNotOnLeaderboardError"
-                        }
-                      },
-                      "required": ["minted", "success", "code", "error"]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "minted": {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        "success": {
-                          "type": "boolean",
-                          "enum": [false]
-                        },
-                        "code": {
-                          "type": "string",
-                          "enum": ["PantheonVersionNotFoundError"]
-                        },
-                        "error": {
-                          "$ref": "#/components/schemas/PantheonVersionNotFoundError"
+                          "$ref": "#/components/schemas/DungeonNotFoundError"
                         }
                       },
                       "required": ["minted", "success", "code", "error"]
@@ -7384,17 +6870,17 @@
         }
       }
     },
-    "/leaderboard/team/contest/{raid}": {
+    "/leaderboard/team/contest/{dungeon}": {
       "get": {
-        "description": "Ranking of all teams which completed the official contest version of the raid during the contest period.",
-        "summary": "/leaderboard/team/contest/{raid}",
+        "description": "Ranking of all teams (at most 3 players) which completed the dungeon's Contest version, or for dungeons without one, completed it during the Day One window.",
+        "summary": "/leaderboard/team/contest/{dungeon}",
         "parameters": [
           {
             "schema": {
               "type": "string"
             },
             "required": true,
-            "name": "raid",
+            "name": "dungeon",
             "in": "path"
           },
           {
@@ -7580,10 +7066,10 @@
                         },
                         "code": {
                           "type": "string",
-                          "enum": ["RaidNotFoundError"]
+                          "enum": ["DungeonNotFoundError"]
                         },
                         "error": {
-                          "$ref": "#/components/schemas/RaidNotFoundError"
+                          "$ref": "#/components/schemas/DungeonNotFoundError"
                         }
                       },
                       "required": ["minted", "success", "code", "error"]
@@ -7610,241 +7096,6 @@
                       "required": ["minted", "success", "code", "error"]
                     }
                   ]
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "minted": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "success": {
-                      "type": "boolean",
-                      "enum": [false]
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": ["RateLimitError"]
-                    },
-                    "error": {
-                      "$ref": "#/components/schemas/RateLimitError"
-                    }
-                  },
-                  "required": ["minted", "success", "code", "error"]
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "minted": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "success": {
-                      "type": "boolean",
-                      "enum": [false]
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": ["InternalServerError"]
-                    },
-                    "error": {
-                      "$ref": "#/components/schemas/InternalServerError"
-                    }
-                  },
-                  "required": ["minted", "success", "code", "error"]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/leaderboard/team/custom/pantheon-community-race": {
-      "get": {
-        "description": "Ranking of teams that completed the 5-feat Insurrection Prime Revolutionary pantheon version during the community-hosted raid race window (first 24 hours from 2026-06-13 17:00 UTC).",
-        "summary": "/leaderboard/team/custom/pantheon-community-race",
-        "parameters": [
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 10,
-              "maximum": 100,
-              "default": 50
-            },
-            "required": false,
-            "name": "count",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^\\d+n?$"
-            },
-            "required": false,
-            "name": "search",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "exclusiveMinimum": true,
-              "maximum": 100000,
-              "default": 1,
-              "description": "Page number of leaderboard data. Ignored if `search` is provided. Defaults to 1"
-            },
-            "required": false,
-            "name": "page",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "minted": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "success": {
-                      "type": "boolean",
-                      "enum": [true]
-                    },
-                    "response": {
-                      "$ref": "#/components/schemas/LeaderboardTeamCustomPantheonCommunityRaceResponse"
-                    }
-                  },
-                  "required": ["minted", "success", "response"]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "minted": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "success": {
-                      "type": "boolean",
-                      "enum": [false]
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": ["QueryValidationError"]
-                    },
-                    "error": {
-                      "$ref": "#/components/schemas/QueryValidationError"
-                    }
-                  },
-                  "required": ["minted", "success", "code", "error"]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "minted": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "success": {
-                      "type": "boolean",
-                      "enum": [false]
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": ["ApiKeyError"]
-                    },
-                    "error": {
-                      "$ref": "#/components/schemas/ApiKeyError"
-                    }
-                  },
-                  "required": ["minted", "success", "code", "error"]
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "minted": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "success": {
-                      "type": "boolean",
-                      "enum": [false]
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": ["InsufficientPermissionsError"]
-                    },
-                    "error": {
-                      "$ref": "#/components/schemas/InsufficientPermissionsError"
-                    }
-                  },
-                  "required": ["minted", "success", "code", "error"]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "PlayerNotOnLeaderboardError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "minted": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "success": {
-                      "type": "boolean",
-                      "enum": [false]
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": ["PlayerNotOnLeaderboardError"]
-                    },
-                    "error": {
-                      "$ref": "#/components/schemas/PlayerNotOnLeaderboardError"
-                    }
-                  },
-                  "required": ["minted", "success", "code", "error"]
                 }
               }
             }
@@ -9005,7 +8256,7 @@
     },
     "/metrics/population/rolling-day": {
       "get": {
-        "description": "Get the daily player population by raid",
+        "description": "Get the daily player population by dungeon",
         "summary": "/metrics/population/rolling-day",
         "responses": {
           "200": {
@@ -11449,7 +10700,7 @@
     },
     "/subscriptions/discord/webhooks": {
       "get": {
-        "description": "Get RaidHub subscription webhook status for the current channel (no secrets).",
+        "description": "Get DungeonHub subscription webhook status for the current channel (no secrets).",
         "summary": "/subscriptions/discord/webhooks",
         "responses": {
           "200": {
@@ -11616,7 +10867,7 @@
         }
       },
       "put": {
-        "description": "Create or update the RaidHub subscription webhook for this channel (idempotent upsert).",
+        "description": "Create or update the DungeonHub subscription webhook for this channel (idempotent upsert).",
         "summary": "/subscriptions/discord/webhooks",
         "requestBody": {
           "required": true,

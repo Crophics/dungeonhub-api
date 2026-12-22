@@ -17,7 +17,7 @@ describe("getFirstTeamActivityVersionLeaderboard", () => {
         const take = 13
         const data = await getFirstTeamActivityVersionLeaderboard({
             activityId: 3,
-            versionId: 3,
+            versionId: 64,
             skip,
             take
         })
@@ -31,7 +31,7 @@ describe("searchFirstTeamActivityVersionLeaderboard", () => {
         const take = 16
         const searchMembershipId = "4611686018517984145"
         const data = await searchFirstTeamActivityVersionLeaderboard({
-            activityId: 12,
+            activityId: 5,
             versionId: 4,
             take,
             membershipId: searchMembershipId

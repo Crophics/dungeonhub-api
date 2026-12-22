@@ -15,7 +15,7 @@ export const zVersionDefinition = registry.register(
         })
         .strict()
         .openapi({
-            description: "The definition of a version in the RaidHub database.",
+            description: "The definition of a version in the DungeonHub database.",
             examples: [
                 {
                     id: 1,
@@ -25,24 +25,10 @@ export const zVersionDefinition = registry.register(
                     isChallengeMode: false
                 },
                 {
-                    id: 129,
-                    name: "Oryx Exalted",
-                    path: "oryx",
-                    associatedActivityId: 101,
-                    isChallengeMode: false
-                },
-                {
-                    id: 132,
-                    name: "Calus Resplendent",
-                    path: "calus",
-                    associatedActivityId: 102,
-                    isChallengeMode: false
-                },
-                {
-                    id: 133,
-                    name: "Morgeth Surpassing",
-                    path: "morgeth",
-                    associatedActivityId: 102,
+                    id: 64,
+                    name: "Explorer",
+                    path: "explorer",
+                    associatedActivityId: null,
                     isChallengeMode: false
                 }
             ]

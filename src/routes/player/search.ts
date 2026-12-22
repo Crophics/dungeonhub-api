@@ -8,9 +8,9 @@ import { z } from "zod"
 
 export const playerSearchRoute = new RaidHubRoute({
     method: "get",
-    description: `Search for players in the RaidHub database by Bungie name or platform display name. 
-Players who have not attempted a raid may not appear in the search results. 
-Results are ordered by a combination of the number of raid completions and last played date.`,
+    description: `Search for players in the DungeonHub database by Bungie name or platform display name. 
+Players who have not attempted a dungeon may not appear in the search results. 
+Results are ordered by a combination of the number of dungeon completions and last played date.`,
     query: z.object({
         count: z.coerce.number().int().min(1).max(50).default(20),
         offset: z.coerce.number().int().min(0).max(5000).default(0).openapi({

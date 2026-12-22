@@ -8,14 +8,14 @@ const zDiscordWebhookPlayerTarget = z.object({
     membershipId: z.string().regex(/^\d+$/),
     requireFresh: z.boolean().optional(),
     requireCompleted: z.boolean().optional(),
-    raids: z.array(zNaturalNumber()).optional()
+    dungeons: z.array(zNaturalNumber()).optional()
 })
 
 const zDiscordWebhookClanTarget = z.object({
     groupId: z.string().regex(/^\d+$/),
     requireFresh: z.boolean().optional(),
     requireCompleted: z.boolean().optional(),
-    raids: z.array(zNaturalNumber()).optional()
+    dungeons: z.array(zNaturalNumber()).optional()
 })
 
 export type DiscordWebhookBody = z.input<typeof zDiscordWebhookBody>
@@ -55,14 +55,14 @@ const zDiscordPlayerRule = z.object({
     membershipId: z.string().regex(/^\d+$/),
     requireFresh: z.boolean(),
     requireCompleted: z.boolean(),
-    raidIds: z.array(zWholeNumber())
+    dungeonIds: z.array(zWholeNumber())
 })
 
 const zDiscordClanRule = z.object({
     groupId: z.string().regex(/^\d+$/),
     requireFresh: z.boolean(),
     requireCompleted: z.boolean(),
-    raidIds: z.array(zWholeNumber())
+    dungeonIds: z.array(zWholeNumber())
 })
 
 export type DiscordWebhookPutResponse = z.input<typeof zDiscordWebhookPutResponse>

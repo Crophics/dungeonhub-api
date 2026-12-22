@@ -7,6 +7,6 @@ export const zInstanceMetadata = registry.register(
     z.object({
         activityName: z.string(),
         versionName: z.string(),
-        isRaid: z.boolean()
+        isDungeon: z.boolean()
     })
 )

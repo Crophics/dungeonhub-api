@@ -11,7 +11,7 @@ import { z } from "zod"
 export const instanceRoute = new RaidHubRoute({
     method: "get",
     description:
-        "/activity is deprecated. Use /instance now. This returns a PGCR object with a shape more aligned with how RaidHub displays PGCRs.",
+        "/activity is deprecated. Use /instance now. This returns a PGCR object with a shape more aligned with how DungeonHub displays PGCRs.",
     params: z.object({
         instanceId: zBigIntString()
     }),

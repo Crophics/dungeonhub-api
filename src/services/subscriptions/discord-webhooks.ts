@@ -16,14 +16,14 @@ export type DiscordWebhookPlayerTargetInput = {
     membershipId: string
     requireFresh?: boolean
     requireCompleted?: boolean
-    raids?: number[]
+    dungeons?: number[]
 }
 
 export type DiscordWebhookClanTargetInput = {
     groupId: string
     requireFresh?: boolean
     requireCompleted?: boolean
-    raids?: number[]
+    dungeons?: number[]
 }
 
 export type RegisterDiscordWebhookInput = {
@@ -100,8 +100,8 @@ const createDiscordWebhook = async (
         throw new Error("DISCORD_BOT_TOKEN is not configured")
     }
 
-    // Keep webhook identity aligned with RaidHub-Services defaults.
-    const defaultWebhookName = "RaidHub"
+    // Keep webhook identity aligned with the Services default (branding.ProductName).
+    const defaultWebhookName = "DungeonHub"
     const requestedName = body.name?.trim()
     const webhookName =
         requestedName && requestedName.length > 0 ? requestedName.slice(0, 80) : defaultWebhookName
@@ -186,12 +186,10 @@ type ResolvedClanRuleRow = {
     activityRaidBitmap: number
 }
 
-const subscriptionRaidBitForActivityID = (activityId: number): number => {
-    if (activityId === 101) return 2 ** 33
-    return 2 ** activityId
-}
+/** Mirrors Services subscriptions/raid_bitmap.go: dungeon activityId n (1-32) is bit n. */
+const subscriptionDungeonBitForActivityID = (activityId: number): number => 2 ** activityId
 
-const raidIdsFromBitmap = (bitmap: number): number[] => {
+const dungeonIdsFromBitmap = (bitmap: number): number[] => {
     if (!Number.isFinite(bitmap) || bitmap <= 0) return []
     const b = BigInt(Math.trunc(bitmap))
     const ids: number[] = []
@@ -200,7 +198,6 @@ const raidIdsFromBitmap = (bitmap: number): number[] => {
     while (v > 0n) {
         if ((v & 1n) === 1n) {
             if (idx >= 1n && idx <= 32n) ids.push(Number(idx))
-            else if (idx === 33n) ids.push(101)
         }
         v >>= 1n
         idx += 1n
@@ -208,40 +205,40 @@ const raidIdsFromBitmap = (bitmap: number): number[] => {
     return ids
 }
 
-const resolveActivityRaidBitmap = async (raidIds?: number[]): Promise<number> => {
-    if (!raidIds || raidIds.length === 0) return 0
-    const ids = [...new Set(raidIds)]
+const resolveActivityRaidBitmap = async (dungeonIds?: number[]): Promise<number> => {
+    if (!dungeonIds || dungeonIds.length === 0) return 0
+    const ids = [...new Set(dungeonIds)]
     const rows = await pgAdmin.queryRows<{ id: number }>(
         `SELECT id::int AS id
          FROM definitions.activity_definition
          WHERE id = ANY($1::int[])
-           AND is_raid`,
+           AND is_dungeon`,
         { params: [ids] }
     )
     if (rows.length === 0) return 0
     // Use numeric addition, not `|`: bitwise OR coerces operands to int32 and corrupts bits past 2**31.
-    return rows.reduce((bitmap, row) => bitmap + subscriptionRaidBitForActivityID(row.id), 0)
+    return rows.reduce((bitmap, row) => bitmap + subscriptionDungeonBitForActivityID(row.id), 0)
 }
 
-/** Dedupes identical raid lists across many targets in one PUT (one DB round-trip per unique list). */
+/** Dedupes identical dungeon lists across many targets in one PUT (one DB round-trip per unique list). */
 type RaidBitmapResolutionCache = Map<string, Promise<number>>
 
 const RAID_BITMAP_CACHE_EMPTY = "__empty__"
 
-const raidBitmapCacheKey = (raidIds?: number[]): string => {
-    if (!raidIds || raidIds.length === 0) return RAID_BITMAP_CACHE_EMPTY
-    return [...new Set(raidIds)].sort((a, b) => a - b).join(",")
+const raidBitmapCacheKey = (dungeonIds?: number[]): string => {
+    if (!dungeonIds || dungeonIds.length === 0) return RAID_BITMAP_CACHE_EMPTY
+    return [...new Set(dungeonIds)].sort((a, b) => a - b).join(",")
 }
 
 const resolveActivityRaidBitmapCached = async (
-    raidIds: number[] | undefined,
+    dungeonIds: number[] | undefined,
     cache: RaidBitmapResolutionCache
 ): Promise<number> => {
-    const key = raidBitmapCacheKey(raidIds)
+    const key = raidBitmapCacheKey(dungeonIds)
     if (key === RAID_BITMAP_CACHE_EMPTY) return 0
     let pending = cache.get(key)
     if (!pending) {
-        pending = resolveActivityRaidBitmap(raidIds)
+        pending = resolveActivityRaidBitmap(dungeonIds)
         cache.set(key, pending)
     }
     return pending
@@ -283,7 +280,7 @@ const resolvePlayerRuleRows = async (
             membershipId: p.membershipId,
             requireFresh: p.requireFresh ?? false,
             requireCompleted: p.requireCompleted ?? false,
-            activityRaidBitmap: await resolveActivityRaidBitmapCached(p.raids, raidBitmapCache)
+            activityRaidBitmap: await resolveActivityRaidBitmapCached(p.dungeons, raidBitmapCache)
         })
     }
     return out
@@ -301,7 +298,7 @@ const resolveClanRuleRows = async (
             groupId: c.groupId,
             requireFresh: c.requireFresh ?? false,
             requireCompleted: c.requireCompleted ?? false,
-            activityRaidBitmap: await resolveActivityRaidBitmapCached(c.raids, raidBitmapCache)
+            activityRaidBitmap: await resolveActivityRaidBitmapCached(c.dungeons, raidBitmapCache)
         })
     }
     return out
@@ -816,13 +813,13 @@ export type DiscordWebhookStatusResult =
               membershipId: string
               requireFresh: boolean
               requireCompleted: boolean
-              raidIds: number[]
+              dungeonIds: number[]
           }[]
           clans: {
               groupId: string
               requireFresh: boolean
               requireCompleted: boolean
-              raidIds: number[]
+              dungeonIds: number[]
           }[]
       }
 
@@ -898,7 +895,7 @@ export async function getDiscordWebhookStatus(
         )
     ])
 
-    const mapRaidIds = (bitmap: number): number[] => raidIdsFromBitmap(Number(bitmap ?? 0))
+    const mapRaidIds = (bitmap: number): number[] => dungeonIdsFromBitmap(Number(bitmap ?? 0))
 
     const status = {
         registered: true,
@@ -914,13 +911,13 @@ export async function getDiscordWebhookStatus(
             membershipId: r.membershipId,
             requireFresh: r.requireFresh,
             requireCompleted: r.requireCompleted,
-            raidIds: mapRaidIds(Number(r.activityRaidBitmap ?? 0))
+            dungeonIds: mapRaidIds(Number(r.activityRaidBitmap ?? 0))
         })),
         clans: clanRows.map(r => ({
             groupId: r.groupId,
             requireFresh: r.requireFresh,
             requireCompleted: r.requireCompleted,
-            raidIds: mapRaidIds(Number(r.activityRaidBitmap ?? 0))
+            dungeonIds: mapRaidIds(Number(r.activityRaidBitmap ?? 0))
         }))
     }
     logger.info("DISCORD_WEBHOOK_STATUS_FETCHED", {

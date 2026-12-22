@@ -8,14 +8,14 @@ import {
     getContestTeamLeaderboard,
     searchContestTeamLeaderboard
 } from "@/services/leaderboard/team/contest"
-import { getRaidId } from "@/services/manifest/definitions"
+import { getDungeonId } from "@/services/manifest/definitions"
 import { z } from "zod"
 
 export const leaderboardTeamContestRoute = new RaidHubRoute({
     method: "get",
-    description: `Ranking of all teams which completed the official contest version of the raid during the contest period.`,
+    description: `Ranking of all teams (at most 3 players) which completed the dungeon's Contest version, or for dungeons without one, completed it during the Day One window.`,
     params: z.object({
-        raid: z.string()
+        dungeon: z.string()
     }),
     query: zLeaderboardPagination,
     response: {
@@ -29,9 +29,9 @@ export const leaderboardTeamContestRoute = new RaidHubRoute({
             },
             {
                 statusCode: 404,
-                code: ErrorCode.RaidNotFoundError,
+                code: ErrorCode.DungeonNotFoundError,
                 schema: z.object({
-                    raid: z.string()
+                    dungeon: z.string()
                 })
             }
         ],
@@ -42,21 +42,21 @@ export const leaderboardTeamContestRoute = new RaidHubRoute({
     },
     middleware: [cacheControl(15)],
     async handler(req) {
-        const { raid } = req.params
+        const { dungeon } = req.params
         const { page, count, search } = req.query
 
-        const definition = await getRaidId(raid)
+        const definition = await getDungeonId(dungeon)
 
         if (!definition) {
-            return RaidHubRoute.fail(ErrorCode.RaidNotFoundError, {
-                raid: raid
+            return RaidHubRoute.fail(ErrorCode.DungeonNotFoundError, {
+                dungeon
             })
         }
 
         if (search) {
             const data = await searchContestTeamLeaderboard({
                 membershipId: search,
-                raidId: definition.id,
+                dungeonId: definition.id,
                 take: count
             })
 
@@ -75,7 +75,7 @@ export const leaderboardTeamContestRoute = new RaidHubRoute({
             })
         } else {
             const entries = await getContestTeamLeaderboard({
-                raidId: definition.id,
+                dungeonId: definition.id,
                 skip: (page - 1) * count,
                 take: count
             })

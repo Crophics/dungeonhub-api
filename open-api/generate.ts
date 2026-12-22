@@ -17,15 +17,12 @@ router.$generateOpenApiRoutes().forEach(route => registry.registerPath(route))
 const doc = new OpenApiGeneratorV3(registry.definitions).generateDocument({
     openapi: "3.0.0",
     info: {
-        title: "RaidHub API",
-        description: "The Semi-public API for RaidHub",
-        version: apiVersion,
-        contact: {
-            name: "RaidHub Admin",
-            email: "admin@raidhub.io"
-        }
+        title: "DungeonHub API",
+        description: "The semi-public API for DungeonHub, the Destiny 2 dungeon tracker",
+        version: apiVersion
     },
-    servers: [{ url: "https://api.raidhub.io" }],
+    // Relative until DungeonHub has a public API domain.
+    servers: [{ url: "/" }],
     security: [{ "API Key": [] }]
 })
 
