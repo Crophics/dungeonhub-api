@@ -27,6 +27,13 @@ Note: you will need to clone the [RaidHub-Services](https://github.com/Raid-Hub/
 
 With `PROD=true`, every request must include a valid `x-api-key` header matching an entry in `api-keys.json`.
 
+With `PROD=true`, the API also refuses to start (`PRODUCTION_SECRETS_INVALID`) if a secret is missing or is a public placeholder:
+
+-   `JWT_SECRET`, `CLIENT_SECRET` and `ADMIN_CLIENT_SECRET` must be different and at least 32 characters (`openssl rand -hex 32`).
+-   The Postgres, RabbitMQ and Bungie credentials must be set, and not to the values in `example.env` or the Services defaults.
+-   `POSTGRES_USER` must not be `POSTGRES_WRITABLE_USER`, because admins can run SQL as `POSTGRES_USER`. Services creates a `readonly` user for this; change its default password.
+-   `api-keys.json` must not contain the keys from `api-keys.example.json`.
+
 ### Open API
 
 You can regenerate the Open API schema doc with `bun docs`

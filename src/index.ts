@@ -1,5 +1,6 @@
 import "@/lib/extensions"
 import "@/lib/instrument"
+import "@/lib/require-production-secrets"
 
 import compression from "compression"
 import express, { Router, static as expressStatic, json } from "express"
