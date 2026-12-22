@@ -1,5 +1,5 @@
 import { RaidHubRoute } from "@/core/RaidHubRoute"
-import { playersQueue } from "@/integrations/rabbitmq/queues"
+import { playerLookupQueue } from "@/integrations/rabbitmq/queues"
 import { cacheControl } from "@/middleware/cache-control"
 import { zPlayerInfo } from "@/schema/components/PlayerInfo"
 import { ErrorCode } from "@/schema/errors/ErrorCode"
@@ -36,7 +36,7 @@ you only have the membershipId available.`,
         const member = await getPlayer(req.params.membershipId)
 
         after(async () => {
-            await playersQueue.send(req.params.membershipId)
+            await playerLookupQueue.send(req.params.membershipId)
         })
 
         if (!member) {

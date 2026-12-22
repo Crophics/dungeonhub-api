@@ -1,6 +1,6 @@
 import { canAccessProtectedResource } from "@/auth/protected-resource"
 import { RaidHubRoute } from "@/core/RaidHubRoute"
-import { playersQueue } from "@/integrations/rabbitmq/queues"
+import { playerLookupQueue } from "@/integrations/rabbitmq/queues"
 import { cacheControl } from "@/middleware/cache-control"
 import { WorldFirstEntry, zPlayerProfile } from "@/schema/components/PlayerProfile"
 import { ErrorCode } from "@/schema/errors/ErrorCode"
@@ -58,7 +58,7 @@ This is used to hydrate the DungeonHub profile page`,
         const player = await getPlayer(membershipId)
 
         after(async () => {
-            await playersQueue.send(req.params.membershipId)
+            await playerLookupQueue.send(req.params.membershipId)
         })
 
         if (!player) {

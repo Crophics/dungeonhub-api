@@ -13,6 +13,16 @@ export const playersQueue = new RabbitQueue<bigint>({
     dedupeWindowMs: 10 * 60 * 1000
 })
 
+/**
+ * On-demand lookups of one player someone just opened (profile, basic). Hermes serves this queue separately from
+ * player_crawl, where instance storage queues bulk refreshes, so a lookup never waits behind a backfill.
+ */
+export const playerLookupQueue = new RabbitQueue<bigint>({
+    queueName: "player_crawl_priority",
+    connection: rabbitmq,
+    dedupeWindowMs: 10 * 60 * 1000
+})
+
 export const clanQueue = new RabbitQueue<bigint>({
     queueName: "clan_crawl",
     connection: rabbitmq,
