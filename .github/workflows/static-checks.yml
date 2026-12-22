@@ -8,9 +8,12 @@ on:
     pull_request:
         branches:
             - main
+            - dungeonhub
     push:
         branches-ignore:
             - main
+    workflow_dispatch:
+
 jobs:
     tsc:
         runs-on: ubuntu-latest
